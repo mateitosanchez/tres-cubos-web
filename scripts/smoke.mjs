@@ -92,6 +92,49 @@ try {
   const note = await page.locator('#delivery-note').innerText();
   check(note.includes('Con 5 bolsas más, es gratis'), 'Reparto: aviso de bolsas que faltan en Lampa');
 
+  // 7. Revisión final: casos borde
+  // 7a. Pedido de evento editado a mano ya no dice "Es para 40 personas"
+  await page.goto(base);
+  await page.getByRole('button', { name: '¿Cuánto hielo necesito?' }).click();
+  await page.getByRole('button', { name: 'Armar este pedido' }).click();
+  await page.getByRole('button', { name: 'Productos' }).click();
+  await page.getByRole('button', { name: 'Quitar un Pack 40 personas' }).click();
+  await page.getByRole('button', { name: 'Quitar una bolsa de cubo' }).click();
+  await page.getByRole('button', { name: 'Agregar una bolsa Roca' }).click();
+  await page.getByRole('button', { name: 'Elegir entrega' }).click();
+  await page.getByRole('button', { name: 'Revisar pedido' }).click();
+  check(!(await page.locator('.bubble').innerText()).includes('Es para'), 'Revisión: pedido editado a mano no dice "Es para N personas"');
+
+  // 7b. Campo de invitados vacío muestra lo que se va a armar (1 persona)
+  await page.getByRole('button', { name: 'Cambiar entrega' }).click();
+  await page.getByRole('button', { name: 'Calcular' }).click();
+  await page.getByLabel('¿Cuántas personas van?').fill('');
+  check((await page.locator('#calc-result').innerText()).includes('Para 1 persona'), 'Revisión: invitados vacío muestra el cálculo para 1 persona');
+
+  // 7c. Foco con teclado al llegar al máximo de un contador
+  await page.getByRole('button', { name: 'Productos' }).click();
+  await page.getByRole('button', { name: 'Agregar un Pack 40 personas' }).focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+  const focused = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  check(focused === 'Quitar un Pack 40 personas', 'Revisión: foco pasa a "Quitar" al llegar al máximo');
+
+  // 7d. Bloque horario vencido deja de estar elegido
+  const clockPage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  clockPage.on('pageerror', (e) => errors.push(e.message));
+  await clockPage.clock.install({ time: new Date(2026, 11, 19, 10, 50) });
+  await clockPage.goto(base);
+  await clockPage.getByRole('button', { name: 'Productos' }).click();
+  for (let i = 0; i < 5; i++) await clockPage.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  await clockPage.getByRole('button', { name: 'Elegir entrega' }).click();
+  await clockPage.locator('[data-action="day"][data-id="2026-12-19"]').click();
+  await clockPage.locator('[data-action="slot"][data-id="s1"]').click();
+  await clockPage.getByLabel('Dirección').fill('Calle 1');
+  await clockPage.clock.setSystemTime(new Date(2026, 11, 19, 11, 5));
+  await clockPage.getByRole('button', { name: 'Revisar pedido' }).click();
+  check((await clockPage.locator('.bubble').innerText()).includes('[hora]'), 'Revisión: bloque vencido no aparece en el mensaje');
+  await clockPage.getByRole('button', { name: 'Cambiar entrega' }).click();
+  check((await clockPage.locator('[data-action="slot"][data-id="s1"]').getAttribute('aria-pressed')) === 'false', 'Revisión: bloque vencido ya no figura elegido');
+
   // 6. Escritorio
   const desk = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   desk.on('pageerror', (e) => errors.push(e.message));

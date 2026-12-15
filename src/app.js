@@ -138,9 +138,9 @@ function calcResult() {
   const zone = zoneOf(state.zone);
   return `<div class="line" style="align-items:flex-end">
 <div><p class="eyebrow">Necesitas unos</p><p class="result-kg">${fmtKg(rec.target)} kg</p></div>
-<p class="result-range">Para ${rec.g} ${rec.g === 1 ? 'persona' : 'personas'}: entre ${fmtKg(rec.g * 0.5)} y ${fmtKg(rec.g)} kg.</p>
+<p class="result-range">Para ${rec.g} ${rec.g === 1 ? 'persona' : 'personas'}: entre ${fmtKg(rec.rangeMin)} y ${fmtKg(rec.rangeMax)} kg.</p>
 </div>
-<p style="margin:0;font-size:14px">${rec.cubo} ${rec.cubo === 1 ? 'bolsa' : 'bolsas'} de cubo + ${rec.roca} Roca (${fmtKg(rec.cubo * 2 + rec.roca * 1.5)} kg)</p>
+<p style="margin:0;font-size:14px">${rec.cubo} ${rec.cubo === 1 ? 'bolsa' : 'bolsas'} de cubo + ${rec.roca} Roca (${fmtKg(rec.bagsKg)} kg)</p>
 <div class="rule"></div>
 <p class="eyebrow">Lo más conveniente</p>
 ${lineRows(lines(rec.cart))}
@@ -306,7 +306,16 @@ function footBar() {
 // ---------- Pintar ----------
 const SCREENS = { inicio: screenInicio, productos: screenProductos, calculadora: screenCalculadora, reparto: screenReparto, confirmacion: screenConfirmacion };
 
+/** Si el día o la hora elegidos ya pasaron, se limpian para que no queden marcados. */
+function normalizeDelivery() {
+  if (!state.dayId) return;
+  const day = currentDay();
+  if (!day) { state.dayId = ''; state.slotId = ''; return; }
+  if (state.slotId && !day.slotIds.includes(state.slotId)) state.slotId = '';
+}
+
 function render({ focus = false, keepScroll = false } = {}) {
+  normalizeDelivery();
   const main = root.querySelector('.main');
   const scroll = keepScroll && main ? main.scrollTop : 0;
   const active = document.activeElement;
@@ -328,7 +337,11 @@ ${cartBar()}${tabs()}${footBar()}`;
     const h1 = root.querySelector('h1');
     if (h1) h1.focus({ preventScroll: true });
   } else if (restore) {
-    const el = root.querySelector(restore);
+    let el = root.querySelector(restore);
+    // Si el botón quedó deshabilitado (llegó al límite), el foco pasa a su opuesto.
+    if (el && el.disabled && (el.dataset.action === 'inc' || el.dataset.action === 'dec')) {
+      el = root.querySelector(`[data-action="${el.dataset.action === 'inc' ? 'dec' : 'inc'}"][data-id="${el.dataset.id}"]`);
+    }
     if (el && !el.disabled) el.focus({ preventScroll: true });
   }
   firstPaint = false;
@@ -353,6 +366,7 @@ root.addEventListener('click', (e) => {
       const max = (PACKS[id] || PRODUCTS[id]).max;
       const n = state.cart[id] + (action === 'inc' ? 1 : -1);
       state.cart = { ...state.cart, [id]: Math.max(0, Math.min(max, n)) };
+      state.eventGuests = 0; // editado a mano: ya no es el pedido calculado para N personas
       render({ keepScroll: true });
       root.querySelector('#count-' + id)?.classList.add('bump');
       return;
@@ -398,7 +412,7 @@ root.addEventListener('input', (e) => {
   state[key] = e.target.value;
   if (key === 'guests') {
     const box = root.querySelector('#calc-result');
-    if (box && e.target.value !== '') box.innerHTML = calcResult();
+    if (box) box.innerHTML = calcResult(); // vacío = 1 persona, lo mismo que armaría el pedido
   }
 });
 root.addEventListener('change', (e) => {

@@ -19,3 +19,9 @@ test('4 personas no recomienda packs', () => {
   const r = recommend(4, 'normal', 'vg');
   assert.equal(r.cart.pack40 + r.cart.pack20, 0);
 });
+test('kilos de las bolsas y rango salen de la configuración', () => {
+  const r = recommend(40, 'normal', 'vg');
+  assert.equal(r.bagsKg, 30.5);
+  assert.equal(r.rangeMin, 20);
+  assert.equal(r.rangeMax, 40);
+});

@@ -40,7 +40,7 @@ y abre `http://localhost:8000` en el navegador.
 npm test
 ```
 
-Revisa precios, despacho, calculadora, fechas y el mensaje de WhatsApp (20 pruebas).
+Revisa precios, despacho, calculadora, fechas y el mensaje de WhatsApp (21 pruebas).
 
 ```bash
 node scripts/smoke.mjs

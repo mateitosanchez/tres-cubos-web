@@ -37,5 +37,11 @@ export function recommend(guests, rateId, zoneId) {
     }
   }
   const loose = price({ pack40: 0, pack20: 0, cubo, roca }, zoneId);
-  return { g, target, cubo, roca, cart: best.cart, p: best.p, savings: loose.total - best.p.total };
+  const perPerson = RATES.map((r) => r.kgPerPerson);
+  return {
+    g, target, cubo, roca, cart: best.cart, p: best.p, savings: loose.total - best.p.total,
+    bagsKg: cubo * PRODUCTS.cubo.kg + roca * PRODUCTS.roca.kg,
+    rangeMin: g * Math.min(...perPerson),
+    rangeMax: g * Math.max(...perPerson),
+  };
 }
