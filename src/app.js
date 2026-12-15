@@ -1,0 +1,412 @@
+import { PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA } from './config.js';
+import { fmt, fmtKg, price, lines, deliveryText, emptyCart } from './pricing.js';
+import { recommend, clampGuests, MAX_GUESTS } from './calculator.js';
+import { upcomingDays } from './dates.js';
+import { buildMessage, waLink, missingFields } from './message.js';
+
+// ---------- Estado ----------
+const state = {
+  screen: 'inicio',
+  guests: 40,
+  rate: 'normal',
+  zone: 'vg',
+  dayId: '',
+  slotId: '',
+  name: '',
+  address: '',
+  cart: emptyCart(),
+  eventGuests: 0,
+};
+
+const root = document.getElementById('app');
+let firstPaint = true;
+
+// ---------- Utilidades ----------
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const zoneOf = (id) => ZONES.find((z) => z.id === id) || ZONES[0];
+const days = () => upcomingDays(new Date());
+const currentDay = () => days().find((d) => d.id === state.dayId) || null;
+
+// ---------- Íconos ----------
+const ic = (path, size = 20, sw = 2.2) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+const I = {
+  minus: ic('<path d="M5 12h14"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  minusL: ic('<path d="M5 12h14"/>', 22),
+  plusL: ic('<path d="M12 5v14M5 12h14"/>', 22),
+  wa: ic('<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/>', 22, 2),
+  arrow: ic('<path d="M5 12h14M13 6l6 6-6 6"/>', 18),
+  back: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>', 18),
+  cal: ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 18, 2),
+  clock: ic('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 18, 2),
+  pin: ic('<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>', 18, 2),
+  user: ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>', 18, 2),
+  home: ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', 22, 1.8),
+  box: ic('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>', 22, 1.8),
+  calc: ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke-width="2.4"/>', 22, 1.8),
+  truck: ic('<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>', 22, 1.8),
+};
+
+/** Logo: vaso con tres cubos. */
+function logo(size, stroke, label, drop = false) {
+  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  return `<svg class="${size > 60 ? 'hero-logo' : ''}${drop ? ' drop' : ''}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11y}>
+<path d="M14 12 L18.4 52.6 Q18.8 56 22.2 56 L41.8 56 Q45.2 56 45.6 52.6 L50 12" fill="none" stroke="#FFFFFF" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.3 30 L47.7 30" stroke="#FFFFFF" stroke-width="${stroke * 0.78}" stroke-linecap="round"/>
+<g class="cube cube-a"><g transform="rotate(-14 24 29.5)"><rect x="18.5" y="24" width="11" height="11" rx="2" fill="#6FD0F2"/><rect x="20.3" y="25.8" width="2.7" height="2.7" rx="0.6" fill="#FFFFFF"/></g></g>
+<g class="cube cube-b"><g transform="rotate(12 39.5 28.5)"><rect x="34" y="23" width="11" height="11" rx="2" fill="#6FD0F2"/><rect x="35.8" y="24.8" width="2.7" height="2.7" rx="0.6" fill="#FFFFFF"/></g></g>
+<g class="cube cube-c"><rect x="26" y="40" width="12" height="12" rx="2" fill="#6FD0F2"/><rect x="27.9" y="41.9" width="2.9" height="2.9" rx="0.6" fill="#FFFFFF"/></g>
+</svg>`;
+}
+
+// ---------- Piezas ----------
+function stepper(id, n, max, nameOne) {
+  return `<div class="stepper">
+<button type="button" class="step" data-action="dec" data-id="${id}" aria-label="Quitar ${nameOne}" ${n <= 0 ? 'disabled' : ''}>${I.minus}</button>
+<span class="count" id="count-${id}" aria-live="polite">${n}</span>
+<button type="button" class="step" data-action="inc" data-id="${id}" aria-label="Agregar ${nameOne}" ${n >= max ? 'disabled' : ''}>${I.plus}</button>
+</div>`;
+}
+
+function lineRows(ls) {
+  return ls.map((l) => `<div class="line"><div><div class="line-title">${esc(l.title)}</div><div class="line-detail">${esc(l.detail)}</div></div><div class="line-price">${l.priceText}</div></div>`).join('');
+}
+
+function opt(action, id, pressed, inner, cls = '', extra = '') {
+  return `<button type="button" class="opt ${cls}" data-action="${action}" data-id="${id}" aria-pressed="${pressed}" ${extra}>${inner}</button>`;
+}
+
+// ---------- Pantallas ----------
+function screenInicio() {
+  const wa = waLink('Hola Tres Cubos, quiero pedir hielo.');
+  return `<div class="hero">
+${logo(104, 2.6, 'Logo de Tres Cubos', firstPaint)}
+<div class="hero-word">Tres Cubos</div>
+<p class="hero-tag">Hielo de familia, hecho en Valle Grande</p>
+<h1 class="hero-title" tabindex="-1">Hielo garantizado</h1>
+<p class="hero-days">viernes, sábado, domingo y feriados</p>
+<p class="hero-copy">Te lo llevamos a la casa a la hora que acordemos. Repartimos en Valle Grande, Lampa, Colina y Chicureo.</p>
+<div class="hero-actions">
+<a class="btn btn-ice" href="${wa}" target="_blank" rel="noopener">${I.wa}Pedir por WhatsApp</a>
+<button type="button" class="btn btn-ghost-light" data-action="go" data-id="calculadora">¿Cuánto hielo necesito?</button>
+</div>
+<p class="hero-promise">Si llega pegado o aguado, te lo cambiamos</p>
+</div>`;
+}
+
+function screenProductos() {
+  const c = state.cart;
+  const p20 = PACKS.pack20; const p40 = PACKS.pack40;
+  return `<div class="screen">
+<div><p class="eyebrow">Lo que vendemos</p><h1 class="title" tabindex="-1">Productos</h1></div>
+
+<section class="card card-ice" aria-labelledby="h-cubo">
+<div class="card-row"><h2 class="card-label" id="h-cubo">Hielo en cubo</h2><span class="card-label">Bolsa</span></div>
+<div class="card-row end"><span class="card-big">2 kg</span><span class="card-price">${fmt(PRODUCTS.cubo.price)}</span></div>
+<p class="card-copy">El hielo de siempre, para el asado o el cumpleaños.</p>
+<div class="qty-row"><span class="qty-label">Bolsas</span>${stepper('cubo', c.cubo, PRODUCTS.cubo.max, 'una bolsa de cubo')}</div>
+</section>
+
+<section class="card card-dark" aria-labelledby="h-roca">
+<div class="card-row"><h2 class="card-label" id="h-roca">Tres Cubos Roca</h2><span class="card-label">Gourmet</span></div>
+<div class="card-row end"><span class="card-big">Roca</span><div><div class="card-price">${fmt(PRODUCTS.roca.price)}</div><div class="card-sub">Bolsa 1,5 kg</div></div></div>
+<p class="card-copy">Para whisky y coctelería. Más duro. Se derrite lento. No agua el trago.</p>
+<div class="qty-row"><span class="qty-label">Bolsas</span>${stepper('roca', c.roca, PRODUCTS.roca.max, 'una bolsa Roca')}</div>
+</section>
+
+<p class="eyebrow" style="margin-top:6px">Packs para eventos</p>
+
+<section class="card card-light" aria-labelledby="h-p20">
+<div class="card-row"><div><h2 class="pack-name" id="h-p20">${p20.title}</h2><p class="pack-contents">${p20.cubo} cubo + ${p20.roca} Roca</p></div><span class="pack-price">${fmt(p20.price)}</span></div>
+<p class="card-copy">Despacho incluido en Valle Grande. En Lampa, Colina y Chicureo se suman ${fmt(DELIVERY.pack20Fee)}.</p>
+<div class="qty-row"><span class="qty-label">Packs</span>${stepper('pack20', c.pack20, p20.max, 'un Pack 20 personas')}</div>
+</section>
+
+<section class="card card-light" aria-labelledby="h-p40">
+<div class="card-row"><div><h2 class="pack-name" id="h-p40">${p40.title}</h2><p class="pack-contents">${p40.cubo} cubo + ${p40.roca} Roca</p></div><span class="pack-price">${fmt(p40.price)}</span></div>
+<p class="card-copy">Despacho incluido en todas las zonas. Hacemos hasta ${p40.max} al día, así que resérvalo con tiempo.</p>
+<div class="qty-row"><span class="qty-label">Packs</span>${stepper('pack40', c.pack40, p40.max, 'un Pack 40 personas')}</div>
+</section>
+
+<button type="button" class="btn btn-ghost" data-action="go" data-id="calculadora">No sé cuánto pedir: calcular</button>
+</div>`;
+}
+
+function calcResult() {
+  const rec = recommend(state.guests, state.rate, state.zone);
+  const zone = zoneOf(state.zone);
+  return `<div class="line" style="align-items:flex-end">
+<div><p class="eyebrow">Necesitas unos</p><p class="result-kg">${fmtKg(rec.target)} kg</p></div>
+<p class="result-range">Para ${rec.g} ${rec.g === 1 ? 'persona' : 'personas'}: entre ${fmtKg(rec.g * 0.5)} y ${fmtKg(rec.g)} kg.</p>
+</div>
+<p style="margin:0;font-size:14px">${rec.cubo} ${rec.cubo === 1 ? 'bolsa' : 'bolsas'} de cubo + ${rec.roca} Roca (${fmtKg(rec.cubo * 2 + rec.roca * 1.5)} kg)</p>
+<div class="rule"></div>
+<p class="eyebrow">Lo más conveniente</p>
+${lineRows(lines(rec.cart))}
+<div class="line"><span class="line-soft">Despacho a ${zone.name}</span><span class="line-price" style="font-size:14px">${deliveryText(rec.p)}</span></div>
+<div class="rule"></div>
+<div class="line" style="align-items:flex-end">
+<div><span class="eyebrow" style="font-size:12px">Total</span>${rec.savings > 0 ? `<div class="savings">Ahorras ${fmt(rec.savings)}</div>` : ''}</div>
+<span class="total">${fmt(rec.p.total)}</span>
+</div>`;
+}
+
+function screenCalculadora() {
+  return `<div class="screen">
+<div><p class="eyebrow">Para eventos</p><h1 class="title" tabindex="-1">Calcula tu hielo</h1></div>
+<section class="panel">
+<label for="invitados" class="field-label" style="margin:0">¿Cuántas personas van?</label>
+<div class="guests">
+<button type="button" class="step" data-action="guests" data-id="-5" aria-label="Restar 5 personas">${I.minusL}</button>
+<input id="invitados" class="guests-input" type="number" inputmode="numeric" min="1" max="${MAX_GUESTS}" value="${esc(state.guests)}" data-input="guests">
+<button type="button" class="step" data-action="guests" data-id="5" aria-label="Sumar 5 personas">${I.plusL}</button>
+</div>
+<p id="dia-label" class="field-label" style="margin:2px 0 0">¿Cómo va a estar el día?</p>
+<div class="grid grid-3" role="group" aria-labelledby="dia-label">
+${RATES.map((r) => opt('rate', r.id, state.rate === r.id, `<span class="opt-main">${r.name}</span><span class="opt-sub">${r.label}</span>`)).join('')}
+</div>
+</section>
+<section class="result" aria-live="polite">
+<div id="calc-result" style="display:flex;flex-direction:column;gap:10px">${calcResult()}</div>
+<button type="button" class="btn btn-ice" style="min-height:52px;font-size:16px;margin-top:2px" data-action="apply">Armar este pedido</button>
+</section>
+<p class="mono-note">1 bolsa Roca cada ${PEOPLE_PER_ROCA} personas, para el whisky y los tragos · Pack 40: máximo ${PACKS.pack40.max} al día</p>
+</div>`;
+}
+
+function deliveryNote(p) {
+  if (p.kind === 'incluido') return 'Despacho de tu pedido: incluido.';
+  if (p.kind === 'gratis') return 'Despacho de tu pedido: gratis.';
+  if (p.kind === 'pack20') return `El Pack 20 fuera de Valle Grande suma ${fmt(DELIVERY.pack20Fee)} de despacho.`;
+  if (p.kind === 'cobrado') return `Despacho de tu pedido: ${fmt(p.delivery)}. Con ${p.missing} ${p.missing === 1 ? 'bolsa más' : 'bolsas más'}, es gratis.`;
+  return `Si pides menos del mínimo, el despacho cuesta ${fmt(DELIVERY.fee.vg)} en Valle Grande y ${fmt(DELIVERY.fee.other)} en Lampa, Colina y Chicureo.`;
+}
+
+function screenReparto() {
+  const p = price(state.cart, state.zone);
+  const ds = days();
+  const day = ds.find((d) => d.id === state.dayId);
+  const empty = p.bags === 0;
+  return `<div class="screen" style="gap:16px">
+<div><p class="eyebrow">Despacho y horarios</p><h1 class="title" tabindex="-1">Zona de reparto</h1></div>
+<section class="promise">
+<h2>Hielo garantizado</h2>
+<div class="chips"><span class="chip">Vie</span><span class="chip">Sáb</span><span class="chip">Dom</span><span class="chip">Feriados</span></div>
+<p>El domingo y los feriados los repartidores grandes ni siquiera salen. Nosotros sí. Contestamos por WhatsApp todos los días de 11:00 a 20:00.</p>
+</section>
+
+<fieldset>
+<legend class="field-label">¿A qué comuna?</legend>
+<div class="grid grid-2">
+${ZONES.map((z) => opt('zone', z.id, state.zone === z.id, `<span class="opt-main">${z.name}</span><span class="opt-sub">${z.rule}</span>`, 'opt-zone')).join('')}
+</div>
+<p class="help" id="delivery-note">${deliveryNote(p)}</p>
+</fieldset>
+
+<fieldset>
+<legend class="field-label">¿Qué día?</legend>
+<div class="grid grid-4">
+${ds.map((d) => opt('day', d.id, state.dayId === d.id, `<span class="opt-sub">${d.dow}</span><span class="opt-num">${d.num}</span><span class="opt-sub">${d.tag}</span>`, 'opt-day', `aria-label="${esc(d.full)}"`)).join('')}
+</div>
+</fieldset>
+
+<fieldset>
+<legend class="field-label">¿A qué hora?</legend>
+<div class="grid grid-3">
+${SLOTS.map((s) => {
+    const ok = !day || day.slotIds.includes(s.id);
+    return opt('slot', s.id, state.slotId === s.id, s.label, 'opt-slot', ok ? '' : 'disabled');
+  }).join('')}
+</div>
+<p class="mono-note" style="margin-top:8px">${day ? 'De noche no repartimos · La hora exacta la confirmamos por WhatsApp' : 'Elige primero el día · De noche no repartimos'}</p>
+</fieldset>
+
+<div class="input-group">
+<label for="nombre">Tu nombre</label>
+<input id="nombre" class="text-input" type="text" autocomplete="name" maxlength="60" value="${esc(state.name)}" data-input="name" placeholder="Para saber a quién entregarle">
+</div>
+<div class="input-group">
+<label for="direccion">Dirección</label>
+<input id="direccion" class="text-input" type="text" autocomplete="street-address" maxlength="120" value="${esc(state.address)}" data-input="address" placeholder="Calle o pasaje y número">
+</div>
+${empty ? '<button type="button" class="btn btn-ghost" data-action="go" data-id="productos">Elegir productos</button>' : ''}
+</div>`;
+}
+
+function confData() {
+  const p = price(state.cart, state.zone);
+  const day = currentDay();
+  const slot = day && day.slotIds.includes(state.slotId) ? SLOTS.find((s) => s.id === state.slotId) : null;
+  const missing = missingFields({ day, slotId: slot ? state.slotId : '', address: state.address });
+  const hasItems = p.bags > 0;
+  return { p, day, slot, missing, hasItems, ready: hasItems && missing.length === 0 };
+}
+
+function currentMessage(day) {
+  return buildMessage({ cart: state.cart, zoneId: state.zone, day, slotId: state.slotId, address: state.address, name: state.name, eventGuests: state.eventGuests });
+}
+
+function screenConfirmacion() {
+  const { p, day, slot } = confData();
+  const zone = zoneOf(state.zone);
+  const addr = state.address.trim();
+  const fact = (icon, text, missing) => `<div class="fact${missing ? ' missing' : ''}">${icon}<span>${esc(text)}</span></div>`;
+  return `<div class="screen" style="padding-top:8px;gap:12px">
+<button type="button" class="back" data-action="go" data-id="reparto">${I.back}Cambiar entrega</button>
+<div><p class="eyebrow">Último paso</p><h1 class="title" tabindex="-1">Tu pedido</h1></div>
+<section class="summary">
+<h2>${state.eventGuests ? `Para ${state.eventGuests} personas · ` : ''}${fmtKg(p.kg)} kg de hielo</h2>
+${lineRows(lines(state.cart))}
+<div class="line"><span class="line-soft">Despacho a ${zone.name}</span><span class="line-price" style="font-size:14px">${deliveryText(p)}</span></div>
+<div class="rule"></div>
+<div class="line" style="align-items:flex-end"><span class="eyebrow" style="font-size:12px">Total</span><span class="total">${fmt(p.total)}</span></div>
+</section>
+<section class="summary" style="gap:9px">
+<h2>Entrega</h2>
+${fact(I.cal, day ? day.full : 'Falta elegir el día', !day)}
+${fact(I.clock, slot ? slot.full.charAt(0).toUpperCase() + slot.full.slice(1) : 'Falta elegir la hora', !slot)}
+${fact(I.pin, (addr || 'Falta la dirección') + ', ' + zone.name, !addr)}
+${fact(I.user, state.name.trim() || 'Sin nombre', false)}
+</section>
+<section>
+<h2 class="eyebrow">Así llega tu mensaje</h2>
+<div class="bubble">${esc(currentMessage(day))}</div>
+</section>
+</div>`;
+}
+
+// ---------- Barras ----------
+function cartBar() {
+  const p = price(state.cart, state.zone);
+  if (p.bags === 0 || state.screen === 'confirmacion') return '';
+  const onRep = state.screen === 'reparto';
+  return `<div class="cartbar">
+<div class="cartbar-info"><span class="cartbar-caption">Tu pedido · ${fmtKg(p.kg)} kg</span><span class="cartbar-total">${fmt(p.total)}</span></div>
+<button type="button" class="btn btn-ice" data-action="go" data-id="${onRep ? 'confirmacion' : 'reparto'}">${onRep ? 'Revisar pedido' : 'Elegir entrega'}${I.arrow}</button>
+</div>`;
+}
+
+function tabs() {
+  if (state.screen === 'confirmacion') return '';
+  const t = (id, icon, label) => `<button type="button" class="tab" data-action="go" data-id="${id}" ${state.screen === id ? 'aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
+  return `<nav class="tabs" aria-label="Secciones">${t('inicio', I.home, 'Inicio')}${t('productos', I.box, 'Productos')}${t('calculadora', I.calc, 'Calcular')}${t('reparto', I.truck, 'Reparto')}</nav>`;
+}
+
+function footBar() {
+  if (state.screen !== 'confirmacion') return '';
+  const { day, missing, hasItems, ready } = confData();
+  const action = ready
+    ? `<a class="btn btn-ice" href="${waLink(currentMessage(day))}" target="_blank" rel="noopener">${I.wa}Enviar pedido por WhatsApp</a>`
+    : `<button type="button" class="btn btn-ink" data-action="go" data-id="${hasItems ? 'reparto' : 'productos'}">${hasItems ? 'Completar la entrega' : 'Elegir productos'}</button>`;
+  const note = ready ? 'Se abre WhatsApp con tu pedido escrito' : (hasItems ? 'Falta: ' + missing.join(', ') : 'Tu pedido está vacío');
+  return `<div class="footbar">${action}<p class="mono-note">${note}</p></div>`;
+}
+
+// ---------- Pintar ----------
+const SCREENS = { inicio: screenInicio, productos: screenProductos, calculadora: screenCalculadora, reparto: screenReparto, confirmacion: screenConfirmacion };
+
+function render({ focus = false, keepScroll = false } = {}) {
+  const main = root.querySelector('.main');
+  const scroll = keepScroll && main ? main.scrollTop : 0;
+  const active = document.activeElement;
+  const restore = keepScroll && active && root.contains(active)
+    ? (active.dataset.action ? `[data-action="${active.dataset.action}"][data-id="${active.dataset.id}"]` : null)
+    : null;
+
+  root.className = 'phone' + (state.screen === 'inicio' ? '' : ' on-light');
+  root.innerHTML = `<header class="top">
+<button type="button" class="brand" data-action="go" data-id="inicio" aria-label="Tres Cubos, ir al inicio">${logo(30, 3.6)}<span class="brand-name">Tres Cubos</span></button>
+<span class="top-days">Vie · Sáb · Dom · Feriados</span>
+</header>
+<main class="main${state.screen === 'inicio' ? ' is-dark' : ''}">${SCREENS[state.screen]().replace(/^<div class="(screen|hero)/, (m) => (focus ? m + ' enter' : m))}</main>
+${cartBar()}${tabs()}${footBar()}`;
+
+  const newMain = root.querySelector('.main');
+  newMain.scrollTop = scroll;
+  if (focus) {
+    const h1 = root.querySelector('h1');
+    if (h1) h1.focus({ preventScroll: true });
+  } else if (restore) {
+    const el = root.querySelector(restore);
+    if (el && !el.disabled) el.focus({ preventScroll: true });
+  }
+  firstPaint = false;
+}
+
+function go(screen) {
+  state.screen = screen;
+  render({ focus: true });
+}
+
+// ---------- Eventos ----------
+root.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const { action, id } = el.dataset;
+  switch (action) {
+    case 'go':
+      go(id);
+      return;
+    case 'inc':
+    case 'dec': {
+      const max = (PACKS[id] || PRODUCTS[id]).max;
+      const n = state.cart[id] + (action === 'inc' ? 1 : -1);
+      state.cart = { ...state.cart, [id]: Math.max(0, Math.min(max, n)) };
+      render({ keepScroll: true });
+      root.querySelector('#count-' + id)?.classList.add('bump');
+      return;
+    }
+    case 'guests':
+      state.guests = clampGuests(clampGuests(state.guests) + Number(id));
+      render({ keepScroll: true });
+      return;
+    case 'rate':
+      state.rate = id;
+      render({ keepScroll: true });
+      return;
+    case 'apply': {
+      const rec = recommend(state.guests, state.rate, state.zone);
+      state.cart = { ...rec.cart };
+      state.eventGuests = rec.g;
+      go('reparto');
+      return;
+    }
+    case 'zone':
+      state.zone = id;
+      render({ keepScroll: true });
+      return;
+    case 'day': {
+      state.dayId = id;
+      const d = days().find((x) => x.id === id);
+      if (d && !d.slotIds.includes(state.slotId)) state.slotId = '';
+      render({ keepScroll: true });
+      return;
+    }
+    case 'slot':
+      state.slotId = id;
+      render({ keepScroll: true });
+      return;
+    default:
+  }
+});
+
+// Escribir no vuelve a pintar toda la pantalla (no se pierde el foco).
+root.addEventListener('input', (e) => {
+  const key = e.target.dataset.input;
+  if (!key) return;
+  state[key] = e.target.value;
+  if (key === 'guests') {
+    const box = root.querySelector('#calc-result');
+    if (box && e.target.value !== '') box.innerHTML = calcResult();
+  }
+});
+root.addEventListener('change', (e) => {
+  if (e.target.dataset.input === 'guests') {
+    state.guests = clampGuests(e.target.value);
+    e.target.value = state.guests;
+    root.querySelector('#calc-result').innerHTML = calcResult();
+  }
+});
+
+render();
