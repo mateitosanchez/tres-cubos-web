@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tres Cubos · Inicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@500&amp;family=Montserrat:wght@300;400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#11151B}a:hover{color:#5B6773}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; background: #F2F6F8; color: #11151B; font-family: 'Archivo', sans-serif; font-size: 15px; line-height: 1.4">
+
+<header style="flex: none; height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: #11151B">
+<button type="button" onClick="{{goInicio}}" aria-label="Tres Cubos, ir al inicio" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer">
+<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 12 L18.4 52.6 Q18.8 56 22.2 56 L41.8 56 Q45.2 56 45.6 52.6 L50 12" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M16.4 30 L47.6 30" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"></path><g transform="rotate(-14 24 29.5)"><rect x="18.5" y="24" width="11" height="11" rx="2" fill="#6FD0F2"></rect><rect x="20.3" y="25.8" width="2.8" height="2.8" rx="0.6" fill="#FFFFFF"></rect></g><g transform="rotate(12 39.5 28.5)"><rect x="34" y="23" width="11" height="11" rx="2" fill="#6FD0F2"></rect><rect x="35.8" y="24.8" width="2.8" height="2.8" rx="0.6" fill="#FFFFFF"></rect></g><rect x="26" y="40" width="12" height="12" rx="2" fill="#6FD0F2"></rect><rect x="27.9" y="41.9" width="3" height="3" rx="0.6" fill="#FFFFFF"></rect></svg>
+<span style="font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 18px; color: #FFFFFF">Tres Cubos</span>
+</button>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6FD0F2">VIE · SÁB · DOM · FERIADOS</span>
+</header>
+
+<main style="position: relative; flex: 1; min-height: 0">
+
+<sc-if value="{{is.inicio}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; background: #11151B">
+<div style="min-height: 100%; box-sizing: border-box; padding: 28px 24px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<svg width="92" height="92" viewBox="0 0 64 64" role="img" aria-label="Logo de Tres Cubos"><path d="M14 12 L18.4 52.6 Q18.8 56 22.2 56 L41.8 56 Q45.2 56 45.6 52.6 L50 12" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M16.2 30 L47.8 30" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path><g transform="rotate(-14 24 29.5)"><rect x="18.5" y="24" width="11" height="11" rx="2" fill="#6FD0F2"></rect><rect x="20.3" y="25.8" width="2.6" height="2.6" rx="0.6" fill="#FFFFFF"></rect></g><g transform="rotate(12 39.5 28.5)"><rect x="34" y="23" width="11" height="11" rx="2" fill="#6FD0F2"></rect><rect x="35.8" y="24.8" width="2.6" height="2.6" rx="0.6" fill="#FFFFFF"></rect></g><rect x="26" y="40" width="12" height="12" rx="2" fill="#6FD0F2"></rect><rect x="27.9" y="41.9" width="2.8" height="2.8" rx="0.6" fill="#FFFFFF"></rect></svg>
+<div style="margin-top: 6px; font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.2; color: #FFFFFF">Tres Cubos</div>
+<p style="margin: 10px 0 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Hielo de familia, hecho en Valle Grande</p>
+<h1 style="margin: 30px 0 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 30px; line-height: 1.05; text-transform: uppercase; color: #FFFFFF">Hielo garantizado</h1>
+<p style="margin: 10px 0 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #6FD0F2">viernes, sábado, domingo y feriados</p>
+<p style="margin: 14px 0 0; max-width: 320px; font-size: 15px; line-height: 1.5; color: #A9B4BE">Te lo llevamos a la casa a la hora que acordemos. Repartimos en Valle Grande, Lampa, Colina y Chicureo.</p>
+<a href="{{waInicio}}" target="_blank" rel="noopener" style="align-self: stretch; margin-top: 26px; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; background: #6FD0F2; color: #11151B; text-decoration: none; font-size: 17px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"></path></svg>Pedir por WhatsApp</a>
+<button type="button" onClick="{{goCalc}}" style="align-self: stretch; margin-top: 12px; min-height: 54px; border-radius: 14px; border: 1.5px solid #FFFFFF; background: transparent; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer">¿Cuánto hielo necesito?</button>
+<p style="margin: 18px 0 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Si llega pegado o aguado, te lo cambiamos</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.productos}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; background: #F2F6F8">
+<div style="padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Lo que vendemos</p>
+<h1 style="margin: 6px 0 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 26px; line-height: 1.1; text-transform: uppercase; color: #11151B">Productos</h1>
+</div>
+
+<section style="border-radius: 18px; background: #6FD0F2; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; color: #11151B">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase">Hielo en cubo</h2>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase">Bolsa</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 44px; line-height: 1; text-transform: uppercase">2 kg</span>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 24px; line-height: 1.1">$1.990</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45">El hielo de siempre, para el asado o el cumpleaños.</p>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 600">Bolsas</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<button type="button" onClick="{{q.cubo.dec}}" aria-label="Quitar una bolsa de cubo" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span style="min-width: 40px; text-align: center; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px">{{q.cubo.n}}</span>
+<button type="button" onClick="{{q.cubo.inc}}" aria-label="Agregar una bolsa de cubo" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</section>
+
+<section style="border-radius: 18px; background: #1B2129; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; color: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Tres Cubos Roca</h2>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Gourmet</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 44px; line-height: 1; text-transform: uppercase; color: #6FD0F2">Roca</span>
+<div style="text-align: right">
+<div style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 24px; line-height: 1.1">$2.990</div>
+<div style="margin-top: 2px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Bolsa 1,5 kg</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #A9B4BE">Para whisky y coctelería. Más duro. Se derrite lento. No agua el trago.</p>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 600">Bolsas</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<button type="button" onClick="{{q.roca.dec}}" aria-label="Quitar una bolsa Roca" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #FFFFFF; color: #11151B; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span style="min-width: 40px; text-align: center; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px">{{q.roca.n}}</span>
+<button type="button" onClick="{{q.roca.inc}}" aria-label="Agregar una bolsa Roca" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #FFFFFF; color: #11151B; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</section>
+
+<p style="margin: 6px 0 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Packs para eventos</p>
+
+<section style="border-radius: 18px; background: #FFFFFF; border: 1px solid #D9E1E7; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="flex: 1; min-width: 0">
+<h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 18px; line-height: 1.15; text-transform: uppercase">Pack 20 personas</h2>
+<p style="margin: 6px 0 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">8 cubo + 2 Roca</p>
+</div>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px; line-height: 1.15">$19.700</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #5B6773">Despacho incluido en Valle Grande. En Lampa, Colina y Chicureo se suman $1.500.</p>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 600">Packs</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<button type="button" onClick="{{q.pack20.dec}}" aria-label="Quitar un Pack 20 personas" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span style="min-width: 40px; text-align: center; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px">{{q.pack20.n}}</span>
+<button type="button" onClick="{{q.pack20.inc}}" aria-label="Agregar un Pack 20 personas" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</section>
+
+<section style="border-radius: 18px; background: #FFFFFF; border: 1px solid #D9E1E7; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="flex: 1; min-width: 0">
+<h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 18px; line-height: 1.15; text-transform: uppercase">Pack 40 personas</h2>
+<p style="margin: 6px 0 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">12 cubo + 3 Roca</p>
+</div>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px; line-height: 1.15">$29.900</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #5B6773">Despacho incluido en todas las zonas. Hacemos hasta 3 al día, así que resérvalo con tiempo.</p>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 600">Packs</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<button type="button" onClick="{{q.pack40.dec}}" aria-label="Quitar un Pack 40 personas" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span style="min-width: 40px; text-align: center; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px">{{q.pack40.n}}</span>
+<button type="button" onClick="{{q.pack40.inc}}" aria-label="Agregar un Pack 40 personas" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</section>
+
+<button type="button" onClick="{{goCalc}}" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #11151B; background: transparent; color: #11151B; font-size: 16px; font-weight: 600; cursor: pointer">No sé cuánto pedir: calcular</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.calculadora}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; background: #F2F6F8">
+<div style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<div>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Para eventos</p>
+<h1 style="margin: 4px 0 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 22px; line-height: 1.15; text-transform: uppercase; color: #11151B">Calcula tu hielo</h1>
+</div>
+
+<section style="border-radius: 18px; background: #FFFFFF; border: 1px solid #D9E1E7; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+<label for="invitados" style="font-size: 15px; font-weight: 700">¿Cuántas personas van?</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{guestsDec}}" aria-label="Restar 5 personas" style="flex: none; width: 52px; height: 52px; border-radius: 14px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<input id="invitados" type="number" inputmode="numeric" min="1" max="300" value="{{guests}}" onChange="{{onGuests}}" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border: 1.5px solid #D9E1E7; border-radius: 14px; background: #F2F6F8; text-align: center; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 28px; color: #11151B">
+<button type="button" onClick="{{guestsInc}}" aria-label="Sumar 5 personas" style="flex: none; width: 52px; height: 52px; border-radius: 14px; border: 0; background: #11151B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+<p id="dia-label" style="margin: 2px 0 0; font-size: 15px; font-weight: 700">¿Cómo va a estar el día?</p>
+<div role="group" aria-labelledby="dia-label" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{rates}}" as="r" hint-placeholder-count="3">
+<button type="button" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="min-height: 52px; padding: 6px 4px; border-radius: 12px; border: 1.5px solid {{r.bd}}; background: {{r.bg}}; color: {{r.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer">
+<span style="font-size: 14px; font-weight: 700">{{r.name}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: {{r.sub}}">{{r.kg}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-live="polite" style="border-radius: 18px; background: #11151B; color: #FFFFFF; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Necesitas unos</p>
+<p style="margin: 4px 0 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 38px; line-height: 1; white-space: nowrap; text-transform: uppercase; color: #6FD0F2">{{calc.kgText}}</p>
+</div>
+<p style="margin: 0; max-width: 150px; text-align: right; font-size: 13px; line-height: 1.4; color: #A9B4BE">{{calc.rangeText}}</p>
+</div>
+<p style="margin: 0; font-size: 14px; color: #FFFFFF">{{calc.bagsText}}</p>
+<div style="height: 1px; background: #2E3742"></div>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Lo más conveniente</p>
+<sc-for list="{{calc.lines}}" as="l" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<div style="min-width: 0">
+<div style="font-size: 15px; font-weight: 600">{{l.title}}</div>
+<div style="font-size: 12px; color: #A9B4BE">{{l.detail}}</div>
+</div>
+<div style="font-size: 15px; font-weight: 600; white-space: nowrap">{{l.priceText}}</div>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; gap: 12px">
+<span style="font-size: 14px; color: #A9B4BE">{{calc.deliveryLabel}}</span>
+<span style="font-size: 14px; font-weight: 600">{{calc.deliveryText}}</span>
+</div>
+<div style="height: 1px; background: #2E3742"></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">Total</span>
+<sc-if value="{{calc.hasSavings}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 2px; font-size: 13px; color: #6FD0F2">{{calc.savingsText}}</div>
+</sc-if>
+</div>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 28px; line-height: 1">{{calc.totalText}}</span>
+</div>
+<button type="button" onClick="{{applyCalc}}" style="margin-top: 2px; min-height: 52px; border-radius: 14px; border: 0; background: #6FD0F2; color: #11151B; font-size: 16px; font-weight: 700; cursor: pointer">Armar este pedido</button>
+</section>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; line-height: 1.6; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6773">1 bolsa Roca cada 15 personas, para el whisky y los tragos · Pack 40: máximo 3 al día</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.reparto}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; background: #F2F6F8">
+<div style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Despacho y horarios</p>
+<h1 style="margin: 4px 0 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 22px; line-height: 1.15; text-transform: uppercase; color: #11151B">Zona de reparto</h1>
+</div>
+
+<section style="border-radius: 18px; background: #11151B; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 17px; line-height: 1.15; text-transform: uppercase; color: #FFFFFF">Hielo garantizado</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="padding: 5px 10px; border-radius: 999px; border: 1px solid #6FD0F2; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6FD0F2">Vie</span>
+<span style="padding: 5px 10px; border-radius: 999px; border: 1px solid #6FD0F2; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6FD0F2">Sáb</span>
+<span style="padding: 5px 10px; border-radius: 999px; border: 1px solid #6FD0F2; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6FD0F2">Dom</span>
+<span style="padding: 5px 10px; border-radius: 999px; border: 1px solid #6FD0F2; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6FD0F2">Feriados</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #A9B4BE">El domingo y los feriados los repartidores grandes ni siquiera salen. Nosotros sí. Contestamos por WhatsApp todos los días de 11:00 a 20:00.</p>
+</section>
+
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 700">¿A qué comuna?</legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{zones}}" as="z" hint-placeholder-count="4">
+<button type="button" onClick="{{z.pick}}" aria-pressed="{{z.pressed}}" style="min-height: 60px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid {{z.bd}}; background: {{z.bg}}; color: {{z.fg}}; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px; cursor: pointer">
+<span style="font-size: 15px; font-weight: 700">{{z.name}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: {{z.sub}}">{{z.rule}}</span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: #5B6773">{{deliveryNote}}</p>
+</fieldset>
+
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 700">¿Qué día?</legend>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="4">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" aria-label="{{d.full}}" style="min-height: 64px; padding: 6px 2px; border-radius: 12px; border: 1.5px solid {{d.bd}}; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer">
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: {{d.sub}}">{{d.dow}}</span>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px; line-height: 1">{{d.num}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: {{d.sub}}">{{d.tag}}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 700">¿A qué hora?</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="min-height: 48px; padding: 6px 4px; border-radius: 12px; border: 1.5px solid {{s.bd}}; background: {{s.bg}}; color: {{s.fg}}; font-size: 14px; font-weight: 700; cursor: pointer">{{s.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; line-height: 1.6; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6773">De noche no repartimos · La hora exacta la confirmamos por WhatsApp</p>
+</fieldset>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nombre" style="font-size: 15px; font-weight: 700">Tu nombre</label>
+<input id="nombre" type="text" autocomplete="name" value="{{name}}" onChange="{{onName}}" placeholder="Para saber a quién entregarle" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1.5px solid #D9E1E7; background: #FFFFFF; font-size: 16px; color: #11151B">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="direccion" style="font-size: 15px; font-weight: 700">Dirección</label>
+<input id="direccion" type="text" autocomplete="street-address" value="{{address}}" onChange="{{onAddress}}" placeholder="Calle o pasaje y número" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1.5px solid #D9E1E7; background: #FFFFFF; font-size: 16px; color: #11151B">
+</div>
+<sc-if value="{{cartEmpty}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{goProductos}}" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #11151B; background: transparent; color: #11151B; font-size: 16px; font-weight: 600; cursor: pointer">Elegir productos</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.confirmacion}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; background: #F2F6F8">
+<div style="padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<button type="button" onClick="{{goReparto}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: #11151B; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Cambiar entrega</button>
+<div>
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Último paso</p>
+<h1 style="margin: 4px 0 0; font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 22px; line-height: 1.15; text-transform: uppercase; color: #11151B">Tu pedido</h1>
+</div>
+
+<section style="border-radius: 18px; background: #FFFFFF; border: 1px solid #D9E1E7; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">{{conf.eventText}}</p>
+<sc-for list="{{conf.lines}}" as="l" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<div style="min-width: 0">
+<div style="font-size: 15px; font-weight: 600">{{l.title}}</div>
+<div style="font-size: 12px; color: #5B6773">{{l.detail}}</div>
+</div>
+<div style="font-size: 15px; font-weight: 600; white-space: nowrap">{{l.priceText}}</div>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; gap: 12px">
+<span style="font-size: 14px; color: #5B6773">{{conf.deliveryLabel}}</span>
+<span style="font-size: 14px; font-weight: 600">{{conf.deliveryText}}</span>
+</div>
+<div style="height: 1px; background: #D9E1E7"></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Total</span>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 28px; line-height: 1">{{conf.totalText}}</span>
+</div>
+</section>
+
+<section style="border-radius: 18px; background: #FFFFFF; border: 1px solid #D9E1E7; padding: 14px 18px; display: flex; flex-direction: column; gap: 9px">
+<h2 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Entrega</h2>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6773" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span>{{conf.dayText}}</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6773" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span>{{conf.slotText}}</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6773" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"></path><circle cx="12" cy="11" r="2.2"></circle></svg><span>{{conf.placeText}}</span></div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6773" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg><span>{{conf.nameText}}</span></div>
+</section>
+
+<section>
+<h2 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6773">Así llega tu mensaje</h2>
+<div style="margin-top: 8px; padding: 14px 16px; border-radius: 16px 16px 16px 4px; background: #FFFFFF; border: 1px solid #D9E1E7; font-size: 14px; line-height: 1.5; white-space: pre-line; color: #11151B">{{msg}}</div>
+</section>
+</div>
+</div>
+</sc-if>
+
+</main>
+
+<sc-if value="{{cartBar.show}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; height: 68px; box-sizing: border-box; padding: 0 12px 0 20px; background: #11151B; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #A9B4BE">{{cartBar.caption}}</span>
+<span style="font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 900; font-size: 20px; line-height: 1; color: #FFFFFF">{{cartBar.totalText}}</span>
+</div>
+<button type="button" onClick="{{cartBar.go}}" style="flex: none; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: #6FD0F2; color: #11151B; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer">{{cartBar.label}}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Secciones" style="flex: none; height: 64px; background: #FFFFFF; border-top: 1px solid #D9E1E7; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<button type="button" onClick="{{goInicio}}" aria-current="{{tabs.inicio.current}}" style="position: relative; border: 0; background: none; color: {{tabs.inicio.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><span aria-hidden="true" style="position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: {{tabs.inicio.bar}}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase">Inicio</span></button>
+<button type="button" onClick="{{goProductos}}" aria-current="{{tabs.productos.current}}" style="position: relative; border: 0; background: none; color: {{tabs.productos.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><span aria-hidden="true" style="position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: {{tabs.productos.bar}}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5"></path><path d="M12 12v9"></path></svg><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase">Productos</span></button>
+<button type="button" onClick="{{goCalc}}" aria-current="{{tabs.calculadora.current}}" style="position: relative; border: 0; background: none; color: {{tabs.calculadora.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><span aria-hidden="true" style="position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: {{tabs.calculadora.bar}}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 7h8"></path><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke-width="2.4"></path></svg><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase">Calcular</span></button>
+<button type="button" onClick="{{goReparto}}" aria-current="{{tabs.reparto.current}}" style="position: relative; border: 0; background: none; color: {{tabs.reparto.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><span aria-hidden="true" style="position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: {{tabs.reparto.bar}}"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"></path><path d="M14 9h4l3 3v4h-7"></path><circle cx="7" cy="17.5" r="1.8"></circle><circle cx="17" cy="17.5" r="1.8"></circle></svg><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase">Reparto</span></button>
+</nav>
+</sc-if>
+
+<sc-if value="{{is.confirmacion}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; padding: 12px 20px 14px; background: #FFFFFF; border-top: 1px solid #D9E1E7; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{conf.ready}}" hint-placeholder-val="{{ true }}">
+<a href="{{waPedido}}" target="_blank" rel="noopener" style="min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; background: #6FD0F2; color: #11151B; text-decoration: none; font-size: 17px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"></path></svg>Enviar pedido por WhatsApp</a>
+</sc-if>
+<sc-if value="{{conf.notReady}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{conf.fix}}" style="min-height: 54px; border-radius: 14px; border: 0; background: #11151B; color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer">{{conf.fixLabel}}</button>
+</sc-if>
+<p style="margin: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 10px; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: #5B6773">{{conf.footNote}}</p>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pantalla":{"editor":"enum","options":["inicio","productos","calculadora","reparto","confirmacion"],"default":"inicio","section":"Recorrido"},"recorrido":{"editor":"enum","options":["nuevo","pedido-armado"],"default":"nuevo","section":"Recorrido"},"invitados":{"editor":"int","min":1,"max":300,"default":40,"section":"Recorrido"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  base() {
+    const preset = this.props.recorrido ?? 'nuevo';
+    const start = this.props.pantalla ?? 'inicio';
+    const guests = this.props.invitados ?? 40;
+    const s = {
+      screen: start, guests: guests, rate: 'normal', zone: 'vg',
+      day: '', slot: '', name: '', address: '',
+      cart: { pack40: 0, pack20: 0, cubo: 0, roca: 0 }, eventGuests: 0
+    };
+    if (preset === 'pedido-armado') {
+      const rec = this.recommend(guests, 'normal', 'vg');
+      s.cart = rec.cart;
+      s.eventGuests = rec.g;
+      s.day = 'sab19';
+      s.slot = 's1';
+      s.name = 'Carolina';
+      s.address = 'Pasaje Los Quillayes 482';
+    }
+    return s;
+  }
+
+  st() { return Object.assign({}, this.base(), this.state || {}); }
+
+  fmt(n) { return '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  kg(k) { return String(Math.round(k * 10) / 10).replace('.', ','); }
+
+  price(cart, zone) {
+    const goods = cart.pack40 * 29900 + cart.pack20 * 19700 + cart.cubo * 1990 + cart.roca * 2990;
+    const bags = cart.pack40 * 15 + cart.pack20 * 10 + cart.cubo + cart.roca;
+    const kg = (cart.pack40 * 12 + cart.pack20 * 8 + cart.cubo) * 2 + (cart.pack40 * 3 + cart.pack20 * 2 + cart.roca) * 1.5;
+    const vg = zone === 'vg';
+    let delivery = 0, kind = 'gratis', missing = 0;
+    if (bags === 0) { kind = 'none'; }
+    else if (cart.pack40 > 0) { kind = 'incluido'; }
+    else if (cart.pack20 > 0) { delivery = vg ? 0 : 1500; kind = vg ? 'incluido' : 'pack20'; }
+    else {
+      const min = vg ? 5 : 8;
+      if (bags < min) { delivery = vg ? 2500 : 3000; kind = 'cobrado'; missing = min - bags; }
+    }
+    return { goods: goods, delivery: delivery, total: goods + delivery, bags: bags, kg: kg, kind: kind, missing: missing };
+  }
+
+  recommend(guests, rate, zone) {
+    const R = { fresco: 0.5, normal: 0.75, calor: 1 };
+    const g = Math.max(1, Math.min(300, Math.round(Number(guests) || 0)));
+    const target = g * R[rate];
+    const roca = Math.round(g / 15);
+    const cubo = Math.max(0, Math.ceil((target - roca * 1.5) / 2));
+    let best = null;
+    for (let a = 0; a <= 3; a++) {
+      for (let b = 0; b <= 6; b++) {
+        const cart = { pack40: a, pack20: b, cubo: Math.max(0, cubo - 12 * a - 8 * b), roca: Math.max(0, roca - 3 * a - 2 * b) };
+        const p = this.price(cart, zone);
+        if (!best || p.total < best.p.total || (p.total === best.p.total && p.bags < best.p.bags)) best = { cart: cart, p: p };
+      }
+    }
+    const loose = this.price({ pack40: 0, pack20: 0, cubo: cubo, roca: roca }, zone);
+    return { g: g, target: target, cubo: cubo, roca: roca, cart: best.cart, p: best.p, savings: loose.total - best.p.total };
+  }
+
+  lines(cart) {
+    const out = [];
+    const add = (n, title, detail, unit) => {
+      if (n > 0) out.push({ title: n + ' × ' + title, detail: detail, priceText: this.fmt(n * unit) });
+    };
+    add(cart.pack40, 'Pack 40 personas', '12 bolsas de cubo + 3 Roca', 29900);
+    add(cart.pack20, 'Pack 20 personas', '8 bolsas de cubo + 2 Roca', 19700);
+    add(cart.cubo, 'Hielo en cubo', 'Bolsa 2 kg', 1990);
+    add(cart.roca, 'Tres Cubos Roca', 'Bolsa 1,5 kg, para whisky', 2990);
+    return out;
+  }
+
+  dText(p) {
+    if (p.kind === 'none') return '—';
+    if (p.kind === 'incluido') return 'Incluido';
+    if (p.kind === 'gratis') return 'Gratis';
+    return this.fmt(p.delivery);
+  }
+
+  renderVals() {
+    const S = this.st();
+    const ZONES = [
+      { id: 'vg', name: 'Valle Grande', rule: 'Gratis desde 5 bolsas' },
+      { id: 'lampa', name: 'Lampa', rule: 'Gratis desde 8 bolsas' },
+      { id: 'colina', name: 'Colina', rule: 'Gratis desde 8 bolsas' },
+      { id: 'chicureo', name: 'Chicureo', rule: 'Gratis desde 8 bolsas' }
+    ];
+    const DAYS = [
+      { id: 'vie18', dow: 'Vie', num: '18', tag: 'Dic', full: 'Viernes 18 de diciembre' },
+      { id: 'sab19', dow: 'Sáb', num: '19', tag: 'Dic', full: 'Sábado 19 de diciembre' },
+      { id: 'dom20', dow: 'Dom', num: '20', tag: 'Dic', full: 'Domingo 20 de diciembre' },
+      { id: 'vie25', dow: 'Vie', num: '25', tag: 'Feriado', full: 'Viernes 25 de diciembre (Navidad)' }
+    ];
+    const SLOTS = [
+      { id: 's1', label: '11:00–14:00', full: 'entre 11:00 y 14:00' },
+      { id: 's2', label: '14:00–17:00', full: 'entre 14:00 y 17:00' },
+      { id: 's3', label: '17:00–20:00', full: 'entre 17:00 y 20:00' }
+    ];
+    const RATES = [
+      { id: 'fresco', name: 'Fresco', kg: '0,5 kg c/u' },
+      { id: 'normal', name: 'Normal', kg: '0,75 kg c/u' },
+      { id: 'calor', name: 'Calor', kg: '1 kg c/u' }
+    ];
+    const sel = (on) => on
+      ? { bg: '#11151B', fg: '#FFFFFF', sub: '#6FD0F2', bd: '#11151B', pressed: 'true' }
+      : { bg: '#FFFFFF', fg: '#11151B', sub: '#5B6773', bd: '#D9E1E7', pressed: 'false' };
+    const go = (screen) => () => this.setState({ screen: screen });
+    const zone = ZONES.find((z) => z.id === S.zone) || ZONES[0];
+    const day = DAYS.find((d) => d.id === S.day);
+    const slot = SLOTS.find((x) => x.id === S.slot);
+
+    const rec = this.recommend(S.guests, S.rate, S.zone);
+    const calc = {
+      kgText: this.kg(rec.target) + ' kg',
+      rangeText: 'Para ' + rec.g + (rec.g === 1 ? ' persona' : ' personas') + ': entre ' + this.kg(rec.g * 0.5) + ' y ' + this.kg(rec.g) + ' kg.',
+      bagsText: rec.cubo + (rec.cubo === 1 ? ' bolsa' : ' bolsas') + ' de cubo + ' + rec.roca + ' Roca (' + this.kg(rec.cubo * 2 + rec.roca * 1.5) + ' kg)',
+      lines: this.lines(rec.cart),
+      deliveryLabel: 'Despacho a ' + zone.name,
+      deliveryText: this.dText(rec.p),
+      totalText: this.fmt(rec.p.total),
+      hasSavings: rec.savings > 0,
+      savingsText: 'Ahorras ' + this.fmt(rec.savings)
+    };
+
+    const cp = this.price(S.cart, S.zone);
+    const cartLines = this.lines(S.cart);
+    const MAX = { pack40: 3, pack20: 6, cubo: 60, roca: 30 };
+    const q = {};
+    ['pack40', 'pack20', 'cubo', 'roca'].forEach((k) => {
+      const n = S.cart[k];
+      const setN = (v) => { const c = Object.assign({}, S.cart); c[k] = v; this.setState({ cart: c }); };
+      q[k] = { n: n, inc: () => setN(Math.min(MAX[k], n + 1)), dec: () => setN(Math.max(0, n - 1)) };
+    });
+
+    let deliveryNote = 'Si pides menos del mínimo, el despacho cuesta $2.500 en Valle Grande y $3.000 en Lampa, Colina y Chicureo.';
+    if (cp.kind === 'incluido') deliveryNote = 'Despacho de tu pedido: incluido.';
+    if (cp.kind === 'gratis') deliveryNote = 'Despacho de tu pedido: gratis.';
+    if (cp.kind === 'pack20') deliveryNote = 'El Pack 20 fuera de Valle Grande suma $1.500 de despacho.';
+    if (cp.kind === 'cobrado') deliveryNote = 'Despacho de tu pedido: ' + this.fmt(cp.delivery) + '. Con ' + cp.missing + (cp.missing === 1 ? ' bolsa más' : ' bolsas más') + ', es gratis.';
+
+    const missing = [];
+    if (!day) missing.push('día');
+    if (!slot) missing.push('hora');
+    if (!S.address) missing.push('dirección');
+    const hasItems = cp.bags > 0;
+    const ready = hasItems && missing.length === 0;
+    const deliveryLine = this.dText(cp);
+
+    let msg = 'Hola Tres Cubos, quiero hacer este pedido:\n\n';
+    msg += cartLines.map((l) => '• ' + l.title + ' (' + l.detail + '): ' + l.priceText).join('\n');
+    msg += '\nDespacho: ' + deliveryLine + '\nTotal: ' + this.fmt(cp.total) + '\n\n';
+    if (S.eventGuests) msg += 'Es para ' + S.eventGuests + ' personas (' + this.kg(cp.kg) + ' kg de hielo).\n';
+    msg += 'Entrega: ' + (day ? day.full.toLowerCase() : '[día]') + ', ' + (slot ? slot.full : '[hora]') + '\n';
+    msg += 'Comuna: ' + zone.name + '\n';
+    msg += 'Dirección: ' + (S.address || '[dirección]') + '\n';
+    if (S.name) msg += 'Nombre: ' + S.name + '\n';
+    msg += '\n¿Me confirman, por favor?';
+
+    const conf = {
+      eventText: (S.eventGuests ? 'Para ' + S.eventGuests + ' personas · ' : '') + this.kg(cp.kg) + ' kg de hielo',
+      lines: cartLines,
+      deliveryLabel: 'Despacho a ' + zone.name,
+      deliveryText: deliveryLine,
+      totalText: this.fmt(cp.total),
+      dayText: day ? day.full : 'Falta elegir el día',
+      slotText: slot ? slot.full.charAt(0).toUpperCase() + slot.full.slice(1) : 'Falta elegir la hora',
+      placeText: (S.address ? S.address : 'Falta la dirección') + ', ' + zone.name,
+      nameText: S.name || 'Sin nombre',
+      ready: ready,
+      notReady: !ready,
+      fixLabel: hasItems ? 'Completar la entrega' : 'Elegir productos',
+      fix: hasItems ? go('reparto') : go('productos'),
+      footNote: ready ? 'Se abre WhatsApp con tu pedido escrito' : (hasItems ? 'Falta: ' + missing.join(', ') : 'Tu pedido está vacío')
+    };
+
+    const tab = (id) => (S.screen === id)
+      ? { fg: '#11151B', bar: '#6FD0F2', current: 'page' }
+      : { fg: '#5B6773', bar: 'transparent', current: 'false' };
+    const onRep = S.screen === 'reparto';
+
+    return {
+      is: {
+        inicio: S.screen === 'inicio', productos: S.screen === 'productos', calculadora: S.screen === 'calculadora',
+        reparto: S.screen === 'reparto', confirmacion: S.screen === 'confirmacion'
+      },
+      goInicio: go('inicio'), goProductos: go('productos'), goCalc: go('calculadora'), goReparto: go('reparto'),
+      waInicio: 'https://wa.me/56998727343?text=' + encodeURIComponent('Hola Tres Cubos, quiero pedir hielo.'),
+      waPedido: 'https://wa.me/56998727343?text=' + encodeURIComponent(msg),
+      q: q,
+      guests: S.guests,
+      onGuests: (e) => { const v = parseInt(e.target.value, 10); this.setState({ guests: isNaN(v) ? '' : Math.max(0, Math.min(300, v)) }); },
+      guestsDec: () => this.setState({ guests: Math.max(1, rec.g - 5) }),
+      guestsInc: () => this.setState({ guests: Math.min(300, rec.g + 5) }),
+      rates: RATES.map((r) => Object.assign({}, r, sel(S.rate === r.id), { pick: () => this.setState({ rate: r.id }) })),
+      calc: calc,
+      applyCalc: () => this.setState({ cart: Object.assign({}, rec.cart), eventGuests: rec.g, screen: 'reparto' }),
+      zones: ZONES.map((z) => Object.assign({}, z, sel(S.zone === z.id), { pick: () => this.setState({ zone: z.id }) })),
+      days: DAYS.map((d) => Object.assign({}, d, sel(S.day === d.id), { pick: () => this.setState({ day: d.id }) })),
+      slots: SLOTS.map((x) => Object.assign({}, x, sel(S.slot === x.id), { pick: () => this.setState({ slot: x.id }) })),
+      deliveryNote: deliveryNote,
+      name: S.name,
+      address: S.address,
+      onName: (e) => this.setState({ name: e.target.value }),
+      onAddress: (e) => this.setState({ address: e.target.value }),
+      cartEmpty: !hasItems,
+      conf: conf,
+      msg: msg,
+      cartBar: {
+        show: hasItems && S.screen !== 'confirmacion',
+        caption: 'Tu pedido · ' + this.kg(cp.kg) + ' kg',
+        totalText: this.fmt(cp.total),
+        label: onRep ? 'Revisar pedido' : 'Elegir entrega',
+        go: onRep ? go('confirmacion') : go('reparto')
+      },
+      showTabs: S.screen !== 'confirmacion',
+      tabs: { inicio: tab('inicio'), productos: tab('productos'), calculadora: tab('calculadora'), reparto: tab('reparto') }
+    };
+  }
+}
+</script>
+</body>
+</html>
