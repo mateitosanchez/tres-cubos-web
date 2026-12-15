@@ -57,8 +57,12 @@ Es una página estática: no necesita servidor ni base de datos.
 - **GitHub Pages:** sube el proyecto a un repositorio, y en Settings → Pages elige la rama
   `main` y la carpeta raíz.
 
-Después de publicar, cambia en `index.html` la línea `og:image` por la dirección completa,
-por ejemplo `https://trescubos.cl/og.png`, para que WhatsApp muestre la imagen al compartir el link.
+La web está publicada con GitHub Pages en **https://mateitosanchez.github.io/tres-cubos-web/**.
+Cada cambio que se sube a la rama `main` se publica solo en uno o dos minutos.
+
+Si algún día se cambia la dirección (por ejemplo, a un dominio propio como `trescubos.cl`),
+hay que actualizar en `index.html` las líneas `og:url` y `og:image` con la dirección nueva,
+para que WhatsApp muestre la imagen al compartir el link.
 
 ## Archivos
 
