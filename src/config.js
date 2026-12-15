@@ -55,4 +55,22 @@ export const SLOTS = [
  * Feriados de Chile en que repartimos (además de viernes, sábado y domingo).
  * Revisar cada año en feriados.cl: algunos se mueven al lunes o viernes.
  */
-export const HOLIDAYS = [];
+export const HOLIDAYS = [
+  { date: '2026-12-25', name: 'Navidad' },
+  { date: '2027-01-01', name: 'Año Nuevo' },
+  { date: '2027-03-26', name: 'Viernes Santo' },
+  { date: '2027-03-27', name: 'Sábado Santo' },
+  { date: '2027-05-01', name: 'Día del Trabajo' },
+  { date: '2027-05-21', name: 'Glorias Navales' },
+  { date: '2027-06-21', name: 'Pueblos Indígenas' },
+  { date: '2027-06-28', name: 'San Pedro y San Pablo' },
+  { date: '2027-07-16', name: 'Virgen del Carmen' },
+  { date: '2027-08-15', name: 'Asunción de la Virgen' },
+  { date: '2027-09-18', name: 'Fiestas Patrias' },
+  { date: '2027-09-19', name: 'Glorias del Ejército' },
+  { date: '2027-10-11', name: 'Encuentro de Dos Mundos' },
+  { date: '2027-10-31', name: 'Iglesias Evangélicas' },
+  { date: '2027-11-01', name: 'Todos los Santos' },
+  { date: '2027-12-08', name: 'Inmaculada Concepción' },
+  { date: '2027-12-25', name: 'Navidad' },
+];
