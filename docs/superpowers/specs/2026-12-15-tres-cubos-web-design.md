@@ -1,6 +1,6 @@
 # Diseño: página web de Tres Cubos
 
-Fecha: 2026-12-15 · Estado: borrador, esperando aprobación
+Fecha: 2026-12-15 · Estado: aprobado por el usuario
 
 ## Intención
 Tres Cubos es la fábrica familiar de hielo de Jorge Sánchez en Valle Grande (Lampa/Colina).
