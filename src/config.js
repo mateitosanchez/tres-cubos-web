@@ -13,7 +13,7 @@ export const WHATSAPP = '56998727343';
  * y anota ahí cada pedido. Si está vacía, la web funciona solo con los datos de este archivo.
  * Los precios de abajo quedan como respaldo por si la planilla no responde.
  */
-export const API_URL = '';
+export const API_URL = 'https://script.google.com/macros/s/AKfycbyQNRGzdtyAUCVDEpCrgShsI5RzcyXc6QEzCXhFYez-igv1BGRzK5Mpo07zoeLSxFzdOA/exec';
 
 /** Bolsas sueltas. */
 export const PRODUCTS = {

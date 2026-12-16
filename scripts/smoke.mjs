@@ -17,7 +17,11 @@ function serve() {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
     try {
-      const body = await readFile(file);
+      let body = await readFile(file);
+      // Las pruebas nunca tocan la planilla real: config.js se sirve sin API_URL.
+      if (file.endsWith(join('src', 'config.js'))) {
+        body = body.toString().replace(/^export const API_URL = .*$/m, "export const API_URL = '';");
+      }
       res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
       res.end(body);
     } catch {
@@ -143,7 +147,7 @@ try {
   await sheet.clock.install({ time: new Date(2026, 11, 17, 10, 0) }); // jueves
   await sheet.route('**/src/config.js', async (route) => {
     const res = await route.fetch();
-    const body = (await res.text()).replace("export const API_URL = '';", `export const API_URL = '${API}';`);
+    const body = (await res.text()).replace(/^export const API_URL = .*$/m, `export const API_URL = '${API}';`);
     await route.fulfill({ response: res, body });
   });
   const posts = [];
