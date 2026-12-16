@@ -135,13 +135,67 @@ try {
   await clockPage.getByRole('button', { name: 'Cambiar entrega' }).click();
   check((await clockPage.locator('[data-action="slot"][data-id="s1"]').getAttribute('aria-pressed')) === 'false', 'Revisión: bloque vencido ya no figura elegido');
 
-  // 6. Escritorio
+  // 6. Escritorio: página normal a pantalla completa
   const desk = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   desk.on('pageerror', (e) => errors.push(e.message));
+  desk.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await desk.emulateMedia({ reducedMotion: 'reduce' });
   await desk.goto(base);
   await desk.getByRole('heading', { name: 'Hielo garantizado' }).waitFor();
+  const appW = await desk.evaluate(() => document.getElementById('app').getBoundingClientRect().width);
+  check(Math.abs(appW - 1280) < 2, 'Escritorio: la página ocupa todo el ancho (sin marco de teléfono)');
+  check(await desk.locator('.top-nav').isVisible(), 'Escritorio: menú arriba visible');
+  check(!(await desk.locator('.tabs').isVisible()), 'Escritorio: pestañas de abajo ocultas');
   await shot(desk, '6-escritorio');
+  await desk.screenshot({ path: join(ROOT, 'screenshots', '6-escritorio-completa.png'), fullPage: true });
+
+  await desk.locator('.top-nav').getByRole('button', { name: 'Productos' }).click();
+  const box = async (sel) => desk.locator(sel).boundingBox();
+  const cubo = await box('section[aria-labelledby="h-cubo"]');
+  const roca = await box('section[aria-labelledby="h-roca"]');
+  check(Math.abs(cubo.y - roca.y) < 2 && roca.x > cubo.x + 100, 'Escritorio: Cubo y Roca lado a lado');
+  await shot(desk, '7-escritorio-productos');
+  await desk.evaluate(() => window.scrollTo(0, 300));
+  const before = await desk.evaluate(() => window.scrollY);
+  await desk.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  const after = await desk.evaluate(() => window.scrollY);
+  check(before > 0 && Math.abs(before - after) <= 2, 'Escritorio: tocar + no mueve la página');
+
+  await desk.locator('.top-nav').getByRole('button', { name: 'Calcular' }).click();
+  check((await desk.evaluate(() => window.scrollY)) === 0, 'Escritorio: cambiar de pantalla vuelve arriba');
+  const panel = await box('.panel');
+  const result = await box('.result');
+  check(result.x > panel.x + panel.width - 1 && Math.abs(result.y - panel.y) < 2, 'Escritorio: calculadora en dos columnas');
+  await shot(desk, '8-escritorio-calculadora');
+
+  await desk.getByRole('button', { name: 'Armar este pedido' }).click();
+  await desk.getByRole('heading', { name: 'Zona de reparto' }).waitFor();
+  check(await desk.locator('.rep-summary').isVisible(), 'Escritorio: resumen del pedido al costado en Reparto');
+  check((await desk.locator('.rep-summary').innerText()).includes('$31.890'), 'Escritorio: resumen con el total');
+  check(!(await desk.locator('.cartbar').isVisible()), 'Escritorio: sin barra repetida en Reparto');
+  await desk.locator('[data-action="day"]').first().click();
+  await desk.locator('[data-action="slot"]:not([disabled])').first().click();
+  await desk.getByLabel('Dirección').fill('Pasaje Los Quillayes 482');
+  await shot(desk, '9-escritorio-reparto');
+  await desk.getByRole('button', { name: 'Revisar pedido' }).click();
+  const deskHref = await desk.getByRole('link', { name: 'Enviar pedido por WhatsApp' }).getAttribute('href');
+  check(decodeURIComponent(deskHref).includes('Total: $31.890'), 'Escritorio: pedido completo llega a WhatsApp');
+  await shot(desk, '10-escritorio-confirmacion');
+
+  for (const [w, h] of [[768, 1024], [960, 700]]) {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    pg.on('pageerror', (e) => errors.push(e.message));
+    await pg.emulateMedia({ reducedMotion: 'reduce' });
+    await pg.goto(base);
+    await pg.getByRole('heading', { name: 'Hielo garantizado' }).waitFor();
+    for (const id of ['inicio', 'productos', 'calculadora', 'reparto']) {
+      await pg.evaluate((s) => document.querySelector(`[data-action="go"][data-id="${s}"]:not(.brand)`)?.click(), id);
+      const m = await pg.evaluate(() => ({ doc: document.documentElement.scrollWidth, app: document.getElementById('app').getBoundingClientRect().width }));
+      check(m.doc <= w && Math.abs(m.app - w) < 2, `${w}px ${id}: sin marco ni scroll horizontal`);
+    }
+    await pg.screenshot({ path: join(ROOT, 'screenshots', `11-${w}.png`) });
+    await pg.close();
+  }
 
   check(errors.length === 0, 'Sin errores en la consola' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log('\nTODO OK');
