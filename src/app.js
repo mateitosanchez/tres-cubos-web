@@ -1,8 +1,8 @@
-import { WHATSAPP, PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA, API_URL } from './config.js';
+import { WHATSAPP, PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA, API_URL, CAPACITY } from './config.js';
 import { fmt, fmtKg, price, lines, deliveryText, emptyCart, zoneRule, BAGS } from './pricing.js';
-import { recommend, clampGuests, MAX_GUESTS } from './calculator.js';
+import { recommend, clampGuests, MAX_GUESTS, overCapacity } from './calculator.js?v=8';
 import { upcomingDays } from './dates.js';
-import { buildMessage, waLink, missingFields } from './message.js';
+import { buildMessage, waLink, missingFields, bigEventMessage } from './message.js?v=8';
 import { live, applyStored, loadRemote, sendOrder, newOrderId } from './remote.js';
 import { roomOn, fitsOn, roomText } from './capacity.js';
 
@@ -22,7 +22,6 @@ const state = {
 };
 
 const root = document.getElementById('app');
-let firstPaint = true;
 
 // ---------- Utilidades ----------
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -112,8 +111,7 @@ function screenInicio() {
   return `<div class="hero">
 <div class="hero-in">
 <div class="hero-art">
-${logo(104, 2.6, 'Logo de Tres Cubos', firstPaint)}
-<div class="hero-word">Tres Cubos</div>
+<figure class="hero-photo"><img src="img/hielo-vaso.jpg" alt="Vaso con tres cubos de hielo" width="720" height="575" fetchpriority="high"></figure>
 <p class="hero-tag">Hielo de familia, hecho en Valle Grande</p>
 </div>
 <div class="hero-text">
@@ -135,6 +133,7 @@ ${homeMore()}`;
 function homeMore() {
   const why = (icon, title, text) => `<div class="why-item"><span class="why-icon">${icon}</span><h2>${title}</h2><p>${text}</p></div>`;
   const packFrom = Math.min(...Object.values(PACKS).map((k) => k.price));
+  const step = (n, title, text) => `<li class="how-step"><span class="how-num" aria-hidden="true">${n}</span><div><h3>${title}</h3><p>${text}</p></div></li>`;
   return `<div class="home-more">
 <section class="why" aria-label="Por qué pedir a Tres Cubos">
 <div class="wrap why-in">
@@ -162,6 +161,20 @@ ${why(I.refresh, 'Hielo duro y limpio', 'Hecho en nuestra fábrica de Valle Gran
 <span class="show-copy">Cubo y Roca listos para tu asado, con despacho incluido en Valle Grande.</span>
 <span class="show-foot"><span class="show-price">Desde ${fmt(packFrom)}</span><span class="show-go">Ver ${I.arrow}</span></span>
 </button>
+</div>
+</div>
+</section>
+<section class="how" aria-labelledby="h-how">
+<div class="wrap">
+<h2 class="show-title" id="h-how">Cómo pedir</h2>
+<ol class="how-list">
+${step(1, 'Elige tu hielo', 'Bolsas de cubo o Roca, o dinos cuántas personas van y la calculadora arma el pedido.')}
+${step(2, 'Dinos cuándo y dónde', 'Comuna, día y bloque horario. Repartimos viernes, sábado, domingo y feriados.')}
+${step(3, 'Envíalo por WhatsApp', 'Se abre WhatsApp con tu pedido ya escrito. Te respondemos para confirmar, todos los días de 11:00 a 20:00.')}
+</ol>
+<div class="how-actions">
+<button type="button" class="btn btn-ink" data-action="go" data-id="calculadora">Calcular mi hielo${I.arrow}</button>
+<button type="button" class="btn btn-ghost" data-action="go" data-id="productos">Ver productos</button>
 </div>
 </div>
 </section>
@@ -232,8 +245,22 @@ function bagsText(cart) {
   return parts.join(', ').replace(/, ([^,]*)$/, ' y $1');
 }
 
+/** Evento más grande de lo que hacemos en un día: no se cotiza, se conversa por WhatsApp. */
+function bigEvent(rec) {
+  const rate = RATES.find((r) => r.id === state.rate);
+  const msg = bigEventMessage({ guests: rec.g, kg: rec.target, rateName: rate ? rate.name : '' });
+  return `<div><p class="eyebrow">Necesitas unos</p><p class="result-kg">${fmtKg(rec.target)} kg</p></div>
+<div class="big-event">
+<h2>Para un evento así, conversemos</h2>
+<p>Hacemos unos ${fmtKg(CAPACITY.cuboKg + CAPACITY.rocaKg)} kg de hielo al día, así que no podemos prometerte ${fmtKg(rec.target)} kg por la web. Escríbenos con la fecha y la comuna, y te decimos cuánto alcanzamos a llevarte.</p>
+</div>
+<a class="btn btn-ice btn-result" href="${waLink(msg)}" target="_blank" rel="noopener">${I.wa}Consultar por WhatsApp</a>
+<p class="mono-note big-note">Se abre WhatsApp con las personas y los kilos ya escritos</p>`;
+}
+
 function calcResult() {
   const rec = recommend(state.guests, state.rate, state.zone);
+  if (overCapacity(rec.cart)) return bigEvent(rec);
   const zone = zoneOf(state.zone);
   return `<div class="line" style="align-items:flex-end">
 <div><p class="eyebrow">Necesitas unos</p><p class="result-kg">${fmtKg(rec.target)} kg</p></div>
@@ -248,7 +275,8 @@ ${lineRows(lines(rec.cart))}
 <div class="line" style="align-items:flex-end">
 <div><span class="eyebrow" style="font-size:12px">Total</span>${rec.savings > 0 ? `<div class="savings">Ahorras ${fmt(rec.savings)}</div>` : ''}</div>
 <span class="total">${fmt(rec.p.total)}</span>
-</div>`;
+</div>
+<button type="button" class="btn btn-ice btn-result" data-action="apply">Armar este pedido</button>`;
 }
 
 function screenCalculadora() {
@@ -269,7 +297,6 @@ ${RATES.map((r) => opt('rate', r.id, state.rate === r.id, `<span class="opt-main
 </section>
 <section class="result" aria-live="polite">
 <div id="calc-result" style="display:flex;flex-direction:column;gap:10px">${calcResult()}</div>
-<button type="button" class="btn btn-ice" style="min-height:52px;font-size:16px;margin-top:2px" data-action="apply">Armar este pedido</button>
 </section>
 </div>
 <p class="mono-note">1 bolsa Roca de ${fmtKg(PRODUCTS.roca.kg)} kg cada ${PEOPLE_PER_ROCA} personas, para el whisky y los tragos · Pack 40: máximo ${PACKS.pack40.max} al día</p>
@@ -523,7 +550,6 @@ ${siteFooter()}${cartBar()}${tabs()}${footBar()}`;
     }
     if (el && !el.disabled) el.focus({ preventScroll: true });
   }
-  firstPaint = false;
 }
 
 function go(screen) {

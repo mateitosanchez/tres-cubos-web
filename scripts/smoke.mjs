@@ -66,6 +66,16 @@ try {
   check(calcText.includes('Ahorras $3.030'), 'Calculadora: ahorro $3.030');
   await shot(page, '3-calculadora');
 
+  // Evento grande: más de lo que hacemos en un día, no se cotiza
+  await page.fill('#invitados', '200');
+  await page.press('#invitados', 'Tab');
+  const bigHref = await page.getByRole('link', { name: 'Consultar por WhatsApp' }).getAttribute('href');
+  check(decodeURIComponent(bigHref).includes('evento para 200 personas'), 'Calculadora: 200 personas se consulta por WhatsApp');
+  check(await page.getByRole('button', { name: 'Armar este pedido' }).count() === 0, 'Calculadora: 200 personas no se puede armar');
+  await shot(page, '3b-evento-grande');
+  await page.fill('#invitados', '40');
+  await page.press('#invitados', 'Tab');
+
   // 3. Reparto
   await page.getByRole('button', { name: 'Armar este pedido' }).click();
   await page.getByRole('heading', { name: 'Zona de reparto' }).waitFor();
@@ -87,7 +97,7 @@ try {
 
   // 5. Productos: cubo suelto en Lampa
   await page.goto(base);
-  await page.getByRole('button', { name: 'Productos' }).click();
+  await page.getByRole('button', { name: 'Productos', exact: true }).click();
   await page.getByRole('heading', { name: 'Productos' }).waitFor();
   await shot(page, '2-productos');
   check(await page.getByText('$1.050').count() > 0 && await page.getByText('$1.200').count() > 0, 'Productos: bolsas de 1 kg de cubo ($1.050) y Roca ($1.200)');
@@ -105,7 +115,7 @@ try {
   await page.goto(base);
   await page.getByRole('button', { name: '¿Cuánto hielo necesito?' }).click();
   await page.getByRole('button', { name: 'Armar este pedido' }).click();
-  await page.getByRole('button', { name: 'Productos' }).click();
+  await page.getByRole('button', { name: 'Productos', exact: true }).click();
   await page.getByRole('button', { name: 'Quitar un Pack 40 personas' }).click();
   await page.getByRole('button', { name: 'Agregar una bolsa de cubo de 1 kg' }).click();
   await page.getByRole('button', { name: 'Agregar una bolsa Roca de 2 kg' }).click();
@@ -115,12 +125,12 @@ try {
 
   // 7b. Campo de invitados vacío muestra lo que se va a armar (1 persona)
   await page.getByRole('button', { name: 'Cambiar entrega' }).click();
-  await page.getByRole('button', { name: 'Calcular' }).click();
+  await page.getByRole('button', { name: 'Calcular', exact: true }).click();
   await page.getByLabel('¿Cuántas personas van?').fill('');
   check((await page.locator('#calc-result').innerText()).includes('Para 1 persona'), 'Revisión: invitados vacío muestra el cálculo para 1 persona');
 
   // 7c. Foco con teclado al llegar al máximo de un contador
-  await page.getByRole('button', { name: 'Productos' }).click();
+  await page.getByRole('button', { name: 'Productos', exact: true }).click();
   await page.getByRole('button', { name: 'Agregar un Pack 40 personas' }).focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
   const focused = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
@@ -131,7 +141,7 @@ try {
   clockPage.on('pageerror', (e) => errors.push(e.message));
   await clockPage.clock.install({ time: new Date(2026, 11, 19, 10, 50) });
   await clockPage.goto(base);
-  await clockPage.getByRole('button', { name: 'Productos' }).click();
+  await clockPage.getByRole('button', { name: 'Productos', exact: true }).click();
   for (let i = 0; i < 5; i++) await clockPage.getByRole('button', { name: 'Agregar una bolsa de cubo de 2 kg' }).click();
   await clockPage.getByRole('button', { name: 'Elegir entrega' }).click();
   await clockPage.locator('[data-action="day"][data-id="2026-12-19"]').click();
@@ -172,7 +182,7 @@ try {
   });
   await sheet.context().route('https://wa.me/**', (route) => route.fulfill({ body: 'WhatsApp' }));
   await sheet.goto(base);
-  await sheet.getByRole('button', { name: 'Productos' }).click();
+  await sheet.getByRole('button', { name: 'Productos', exact: true }).click();
   await sheet.getByText('$2.190').first().waitFor();
   check(true, 'Planilla: la web muestra el precio de la planilla ($2.190)');
   check(await sheet.getByRole('button', { name: 'Agregar una bolsa de cubo de 1 kg' }).count() === 0,
@@ -189,7 +199,7 @@ try {
   await sheet.getByRole('button', { name: 'Revisar pedido' }).click();
   check(await sheet.getByRole('link', { name: 'Enviar pedido por WhatsApp' }).count() === 0, 'Planilla: no deja enviar un pedido que no cabe');
   await sheet.getByRole('button', { name: 'Cambiar día o pedido' }).click();
-  await sheet.getByRole('button', { name: 'Productos' }).click();
+  await sheet.getByRole('button', { name: 'Productos', exact: true }).click();
   await sheet.getByRole('button', { name: 'Quitar una bolsa de cubo de 2 kg' }).click();
   await sheet.getByRole('button', { name: 'Elegir entrega' }).click();
   await sheet.getByRole('button', { name: 'Revisar pedido' }).click();
@@ -217,7 +227,7 @@ try {
   await shot(desk, '6-escritorio');
   await desk.screenshot({ path: join(ROOT, 'screenshots', '6-escritorio-completa.png'), fullPage: true });
 
-  await desk.locator('.top-nav').getByRole('button', { name: 'Productos' }).click();
+  await desk.locator('.top-nav').getByRole('button', { name: 'Productos', exact: true }).click();
   const box = async (sel) => desk.locator(sel).boundingBox();
   const cubo = await box('section[aria-labelledby="h-cubo"]');
   const roca = await box('section[aria-labelledby="h-roca"]');
@@ -229,7 +239,7 @@ try {
   const after = await desk.evaluate(() => window.scrollY);
   check(before > 0 && Math.abs(before - after) <= 2, 'Escritorio: tocar + no mueve la página');
 
-  await desk.locator('.top-nav').getByRole('button', { name: 'Calcular' }).click();
+  await desk.locator('.top-nav').getByRole('button', { name: 'Calcular', exact: true }).click();
   check((await desk.evaluate(() => window.scrollY)) === 0, 'Escritorio: cambiar de pantalla vuelve arriba');
   const panel = await box('.panel');
   const result = await box('.result');

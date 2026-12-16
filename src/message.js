@@ -33,3 +33,11 @@ export function missingFields({ day, slotId, address }) {
   if (!(address || '').trim()) out.push('dirección');
   return out;
 }
+
+/** Mensaje para un evento más grande de lo que hacemos en un día. */
+export function bigEventMessage({ guests, kg, rateName }) {
+  return 'Hola Tres Cubos, estoy organizando un evento para ' + guests + ' personas'
+    + (rateName ? ' (día ' + rateName.toLowerCase() + ')' : '')
+    + ' y la calculadora me dice que necesito unos ' + fmtKg(kg) + ' kg de hielo.\n\n'
+    + 'Fecha: [día]\nComuna: [comuna]\n\n¿Me pueden ayudar?';
+}

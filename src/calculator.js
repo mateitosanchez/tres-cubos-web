@@ -1,5 +1,5 @@
-import { RATES, PACKS, PRODUCTS, PEOPLE_PER_ROCA } from './config.js';
-import { price, emptyCart } from './pricing.js';
+import { RATES, PACKS, PRODUCTS, PEOPLE_PER_ROCA, CAPACITY } from './config.js';
+import { price, emptyCart, kgOf } from './pricing.js';
 
 export const MIN_GUESTS = 1;
 export const MAX_GUESTS = 300;
@@ -67,4 +67,13 @@ export function recommend(guests, rateId, zoneId) {
     rangeMin: g * Math.min(...perPerson),
     rangeMax: g * Math.max(...perPerson),
   };
+}
+
+/**
+ * ¿El pedido pasa lo que hacemos en un día (tope de cubo o de Roca)?
+ * Entonces la calculadora no lo cotiza: invita a conversar por WhatsApp.
+ */
+export function overCapacity(cart) {
+  const k = kgOf(cart);
+  return k.cubo > CAPACITY.cuboKg + EPS || k.roca > CAPACITY.rocaKg + EPS;
 }

@@ -38,3 +38,11 @@ test('campos faltantes', () => {
   assert.deepEqual(missingFields({ day: null, slotId: '', address: '   ' }), ['día', 'hora', 'dirección']);
   assert.deepEqual(missingFields({ day, slotId: 's2', address: 'Calle 1' }), []);
 });
+
+test('mensaje de evento grande lleva personas, kilos y espacios para fecha y comuna', async () => {
+  const { bigEventMessage } = await import('../src/message.js');
+  const m = bigEventMessage({ guests: 200, kg: 150, rateName: 'Normal' });
+  assert.match(m, /evento para 200 personas \(día normal\)/);
+  assert.match(m, /unos 150 kg de hielo/);
+  assert.match(m, /Fecha: \[día\]/); assert.match(m, /Comuna: \[comuna\]/);
+});
