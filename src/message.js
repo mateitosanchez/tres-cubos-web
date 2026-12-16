@@ -2,14 +2,14 @@ import { ZONES, SLOTS, WHATSAPP } from './config.js';
 import { price, lines, deliveryText, fmt, fmtKg } from './pricing.js';
 
 /** Texto del pedido que se envía por WhatsApp. */
-export function buildMessage({ cart, zoneId, day, slotId, address, name, eventGuests }) {
+export function buildMessage({ cart, zoneId, day, slotId, address, name, eventGuests, orderId }) {
   const p = price(cart, zoneId);
   const zone = ZONES.find((z) => z.id === zoneId) || ZONES[0];
   const slot = SLOTS.find((s) => s.id === slotId);
   const addr = (address || '').trim();
   const who = (name || '').trim();
 
-  let msg = 'Hola Tres Cubos, quiero hacer este pedido:\n\n';
+  let msg = 'Hola Tres Cubos, quiero hacer este pedido' + (orderId ? ' (N° ' + orderId + ')' : '') + ':\n\n';
   msg += lines(cart).map((l) => '• ' + l.title + ' (' + l.detail + '): ' + l.priceText).join('\n');
   msg += '\nDespacho: ' + deliveryText(p) + '\nTotal: ' + fmt(p.total) + '\n\n';
   if (eventGuests) msg += 'Es para ' + eventGuests + ' personas (' + fmtKg(p.kg) + ' kg de hielo).\n';

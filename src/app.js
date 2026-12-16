@@ -1,8 +1,10 @@
-import { PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA } from './config.js';
+import { PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA, API_URL } from './config.js';
 import { fmt, fmtKg, price, lines, deliveryText, emptyCart } from './pricing.js';
 import { recommend, clampGuests, MAX_GUESTS } from './calculator.js';
 import { upcomingDays } from './dates.js';
 import { buildMessage, waLink, missingFields } from './message.js';
+import { live, applyStored, loadRemote, sendOrder, newOrderId } from './remote.js';
+import { roomOn, fitsOn, roomText } from './capacity.js';
 
 // ---------- Estado ----------
 const state = {
@@ -16,6 +18,7 @@ const state = {
   address: '',
   cart: emptyCart(),
   eventGuests: 0,
+  orderId: '', // número del pedido; se renueva cuando cambia algo del pedido
 };
 
 const root = document.getElementById('app');
@@ -183,6 +186,14 @@ function deliveryNote(p) {
   return `Si pides menos del mínimo, el despacho cuesta ${fmt(DELIVERY.fee.vg)} en Valle Grande y ${fmt(DELIVERY.fee.other)} en Lampa, Colina y Chicureo.`;
 }
 
+/** Aviso cuando el pedido no cabe en el día elegido. */
+function fitNote(day) {
+  if (!day || price(state.cart, state.zone).bags === 0) return '';
+  const fit = fitsOn(state.cart, day.id, live.ocupado);
+  if (fit.ok) return '';
+  return `<p class="help help-warn" role="status">Ese día solo nos queda hielo para ${roomText(fit.room)}. Elige otro día o ajusta tu pedido.</p>`;
+}
+
 function screenReparto() {
   const p = price(state.cart, state.zone);
   const ds = days();
@@ -207,8 +218,12 @@ ${ZONES.map((z) => opt('zone', z.id, state.zone === z.id, `<span class="opt-main
 <fieldset>
 <legend class="field-label">¿Qué día?</legend>
 <div class="grid grid-4">
-${ds.map((d) => opt('day', d.id, state.dayId === d.id, `<span class="opt-sub">${d.dow}</span><span class="opt-num">${d.num}</span><span class="opt-sub">${d.tag}</span>`, 'opt-day', `aria-label="${esc(d.full)}"`)).join('')}
+${ds.map((d) => {
+    const full = roomOn(d.id, live.ocupado).full;
+    return opt('day', d.id, state.dayId === d.id, `<span class="opt-sub">${d.dow}</span><span class="opt-num">${d.num}</span><span class="opt-sub">${full ? 'Lleno' : d.tag}</span>`, 'opt-day' + (full ? ' opt-full' : ''), `aria-label="${esc(d.full)}${full ? ', sin hielo disponible' : ''}"${full ? ' disabled' : ''}`);
+  }).join('')}
 </div>
+${fitNote(day)}
 </fieldset>
 
 <fieldset>
@@ -240,11 +255,27 @@ function confData() {
   const slot = day && day.slotIds.includes(state.slotId) ? SLOTS.find((s) => s.id === state.slotId) : null;
   const missing = missingFields({ day, slotId: slot ? state.slotId : '', address: state.address });
   const hasItems = p.bags > 0;
-  return { p, day, slot, missing, hasItems, ready: hasItems && missing.length === 0 };
+  const fits = !day || !hasItems || fitsOn(state.cart, day.id, live.ocupado).ok;
+  return { p, day, slot, missing, hasItems, fits, ready: hasItems && missing.length === 0 && fits };
+}
+
+function orderId() {
+  if (API_URL && !state.orderId) state.orderId = newOrderId(state.dayId);
+  return API_URL ? state.orderId : '';
 }
 
 function currentMessage(day) {
-  return buildMessage({ cart: state.cart, zoneId: state.zone, day, slotId: state.slotId, address: state.address, name: state.name, eventGuests: state.eventGuests });
+  return buildMessage({ cart: state.cart, zoneId: state.zone, day, slotId: state.slotId, address: state.address, name: state.name, eventGuests: state.eventGuests, orderId: orderId() });
+}
+
+/** Anota el pedido en la planilla (si está conectada). WhatsApp se abre igual. */
+function recordOrder() {
+  const p = price(state.cart, state.zone);
+  sendOrder(API_URL, {
+    id: orderId(), fecha: state.dayId, bloque: state.slotId, zona: state.zone,
+    cliente: state.name.trim(), direccion: state.address.trim(),
+    carro: { ...state.cart }, personas: state.eventGuests || 0, total_web: p.total,
+  });
 }
 
 function screenConfirmacion() {
@@ -295,11 +326,14 @@ function tabs() {
 
 function footBar() {
   if (state.screen !== 'confirmacion') return '';
-  const { day, missing, hasItems, ready } = confData();
+  const { day, missing, hasItems, fits, ready } = confData();
   const action = ready
-    ? `<a class="btn btn-ice" href="${waLink(currentMessage(day))}" target="_blank" rel="noopener">${I.wa}Enviar pedido por WhatsApp</a>`
-    : `<button type="button" class="btn btn-ink" data-action="go" data-id="${hasItems ? 'reparto' : 'productos'}">${hasItems ? 'Completar la entrega' : 'Elegir productos'}</button>`;
-  const note = ready ? 'Se abre WhatsApp con tu pedido escrito' : (hasItems ? 'Falta: ' + missing.join(', ') : 'Tu pedido está vacío');
+    ? `<a class="btn btn-ice" href="${waLink(currentMessage(day))}" target="_blank" rel="noopener" data-action="send">${I.wa}Enviar pedido por WhatsApp</a>`
+    : `<button type="button" class="btn btn-ink" data-action="go" data-id="${hasItems ? 'reparto' : 'productos'}">${!hasItems ? 'Elegir productos' : (fits ? 'Completar la entrega' : 'Cambiar día o pedido')}</button>`;
+  let note = 'Se abre WhatsApp con tu pedido escrito';
+  if (!hasItems) note = 'Tu pedido está vacío';
+  else if (!fits) note = 'Ese día ya no nos queda hielo para todo el pedido';
+  else if (!ready) note = 'Falta: ' + missing.join(', ');
   return `<div class="footbar">${action}<p class="mono-note">${note}</p></div>`;
 }
 
@@ -310,7 +344,7 @@ const SCREENS = { inicio: screenInicio, productos: screenProductos, calculadora:
 function normalizeDelivery() {
   if (!state.dayId) return;
   const day = currentDay();
-  if (!day) { state.dayId = ''; state.slotId = ''; return; }
+  if (!day || roomOn(day.id, live.ocupado).full) { state.dayId = ''; state.slotId = ''; return; }
   if (state.slotId && !day.slotIds.includes(state.slotId)) state.slotId = '';
 }
 
@@ -350,6 +384,22 @@ ${cartBar()}${tabs()}${footBar()}`;
 function go(screen) {
   state.screen = screen;
   render({ focus: true });
+  if (screen === 'reparto' || screen === 'confirmacion') refresh();
+}
+
+// ---------- Planilla de Google ----------
+let loading = null;
+/** Vuelve a preguntar precios y kilos ocupados (como mucho cada 20 segundos). */
+function refresh(force = false) {
+  if (!API_URL || loading || (!force && Date.now() - live.loadedAt < 20000)) return;
+  loading = loadRemote(API_URL).then((ok) => {
+    loading = null;
+    if (!ok) return;
+    // Si está escribiendo su nombre o dirección, se repinta cuando deje el campo (no pierde el foco).
+    const typing = document.activeElement && document.activeElement.matches('input') && root.contains(document.activeElement);
+    if (typing) root.addEventListener('focusout', () => render({ keepScroll: true }), { once: true });
+    else render({ keepScroll: true });
+  });
 }
 
 // ---------- Eventos ----------
@@ -357,7 +407,11 @@ root.addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const { action, id } = el.dataset;
+  if (['inc', 'dec', 'apply', 'zone', 'day', 'slot'].includes(action)) state.orderId = '';
   switch (action) {
+    case 'send':
+      recordOrder(); // no se detiene el clic: el link abre WhatsApp
+      return;
     case 'go':
       go(id);
       return;
@@ -410,6 +464,7 @@ root.addEventListener('input', (e) => {
   const key = e.target.dataset.input;
   if (!key) return;
   state[key] = e.target.value;
+  if (key === 'name' || key === 'address') state.orderId = '';
   if (key === 'guests') {
     const box = root.querySelector('#calc-result');
     if (box) box.innerHTML = calcResult(); // vacío = 1 persona, lo mismo que armaría el pedido
@@ -423,4 +478,6 @@ root.addEventListener('change', (e) => {
   }
 });
 
+if (API_URL) applyStored();
 render();
+refresh(true);
