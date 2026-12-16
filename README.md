@@ -79,6 +79,9 @@ Es una página estática: no necesita servidor. Los datos viven en la planilla d
 - **GitHub Pages:** sube el proyecto a un repositorio, y en Settings → Pages elige la rama
   `main` y la carpeta raíz.
 
+Cuando cambies `styles.css` o `src/app.js`, sube el número `?v=` en las dos líneas de `index.html`
+(por ejemplo, de `?v=2` a `?v=3`). Así los navegadores cargan la versión nueva y no una guardada.
+
 La web está publicada con GitHub Pages en **https://mateitosanchez.github.io/tres-cubos-web/**.
 Cada cambio que se sube a la rama `main` se publica solo en uno o dos minutos.
 
