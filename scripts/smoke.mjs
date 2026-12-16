@@ -135,6 +135,64 @@ try {
   await clockPage.getByRole('button', { name: 'Cambiar entrega' }).click();
   check((await clockPage.locator('[data-action="slot"][data-id="s1"]').getAttribute('aria-pressed')) === 'false', 'Revisión: bloque vencido ya no figura elegido');
 
+  // 8. Conectada a la planilla de Google (respuesta de mentira)
+  const API = 'https://script.google.com/macros/s/PRUEBA/exec';
+  const sheet = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  sheet.on('pageerror', (e) => errors.push(e.message));
+  sheet.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await sheet.clock.install({ time: new Date(2026, 11, 17, 10, 0) }); // jueves
+  await sheet.route('**/src/config.js', async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace("export const API_URL = '';", `export const API_URL = '${API}';`);
+    await route.fulfill({ response: res, body });
+  });
+  const posts = [];
+  await sheet.route(API + '*', async (route) => {
+    if (route.request().method() === 'POST') {
+      posts.push(route.request().postData());
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+      ok: true,
+      precios: { precio_cubo: 2190, kg_cubo: 2, precio_roca: 2990, kg_roca: 1.5, pack20_cubo: 8, pack20_roca: 2,
+        pack20_precio: 19700, pack40_cubo: 12, pack40_roca: 3, pack40_precio: 29900, despacho_vg: 2500,
+        despacho_otras: 3000, gratis_desde_vg: 5, gratis_desde_otras: 8, pack20_despacho_fuera: 1500,
+        cap_cubo_kg: 80, cap_roca_kg: 20, personas_por_roca: 15 },
+      feriados: [{ date: '2026-12-25', name: 'Navidad' }],
+      ocupado: { '2026-12-18': { cubo_kg: 72, roca_kg: 0 }, '2026-12-19': { cubo_kg: 80, roca_kg: 19.5 } },
+    }) });
+  });
+  await sheet.context().route('https://wa.me/**', (route) => route.fulfill({ body: 'WhatsApp' }));
+  await sheet.goto(base);
+  await sheet.getByRole('button', { name: 'Productos' }).click();
+  await sheet.getByText('$2.190').first().waitFor();
+  check(true, 'Planilla: la web muestra el precio de la planilla ($2.190)');
+  for (let i = 0; i < 5; i++) await sheet.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  await sheet.getByRole('button', { name: 'Elegir entrega' }).click();
+  const full = sheet.locator('[data-action="day"][data-id="2026-12-19"]');
+  check(await full.isDisabled() && /lleno/i.test(await full.innerText()), 'Planilla: sábado lleno aparece como "Lleno" y no se puede elegir');
+  await sheet.locator('[data-action="day"][data-id="2026-12-18"]').click();
+  await sheet.locator('[data-action="slot"][data-id="s2"]').click();
+  await sheet.getByLabel('Dirección').fill('Calle 1');
+  check((await sheet.locator('.help-warn').innerText()).includes('4 bolsas de cubo'), 'Planilla: avisa que el viernes solo quedan 4 bolsas de cubo');
+  await shot(sheet, '7-dia-casi-lleno');
+  await sheet.getByRole('button', { name: 'Revisar pedido' }).click();
+  check(await sheet.getByRole('link', { name: 'Enviar pedido por WhatsApp' }).count() === 0, 'Planilla: no deja enviar un pedido que no cabe');
+  await sheet.getByRole('button', { name: 'Cambiar día o pedido' }).click();
+  await sheet.getByRole('button', { name: 'Productos' }).click();
+  await sheet.getByRole('button', { name: 'Quitar una bolsa de cubo' }).click();
+  await sheet.getByRole('button', { name: 'Elegir entrega' }).click();
+  await sheet.getByRole('button', { name: 'Revisar pedido' }).click();
+  const link = sheet.getByRole('link', { name: 'Enviar pedido por WhatsApp' });
+  const msg = decodeURIComponent((await link.getAttribute('href')).split('?text=')[1]);
+  check(/N° TC-1218-[A-Z2-9]{4}/.test(msg), 'Planilla: el mensaje lleva el número de pedido');
+  const popup = sheet.waitForEvent('popup');
+  await link.click();
+  await (await popup).close();
+  for (let i = 0; i < 20 && posts.length === 0; i++) await sheet.waitForTimeout(100);
+  const order = JSON.parse(posts[0] || '{}');
+  check(order.fecha === '2026-12-18' && order.carro?.cubo === 4 && msg.includes(order.id), 'Planilla: el pedido se anota con el mismo número');
+
   // 6. Escritorio: página normal a pantalla completa
   const desk = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   desk.on('pageerror', (e) => errors.push(e.message));

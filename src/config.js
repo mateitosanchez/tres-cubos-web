@@ -7,6 +7,14 @@
 /** Número de WhatsApp que recibe los pedidos (código país + número, sin + ni espacios). */
 export const WHATSAPP = '56998727343';
 
+/**
+ * Dirección del programa de la planilla de Google (Apps Script), la que termina en /exec.
+ * Si está, la web toma de la planilla los precios, los feriados y los kilos ya pedidos,
+ * y anota ahí cada pedido. Si está vacía, la web funciona solo con los datos de este archivo.
+ * Los precios de abajo quedan como respaldo por si la planilla no responde.
+ */
+export const API_URL = '';
+
 /** Bolsas sueltas. */
 export const PRODUCTS = {
   cubo: { price: 1990, kg: 2, max: 60, title: 'Hielo en cubo', detail: 'Bolsa 2 kg' },
@@ -42,7 +50,11 @@ export const RATES = [
 ];
 
 /** Una bolsa Roca cada cuántas personas (calculadora). */
-export const PEOPLE_PER_ROCA = 15;
+export let PEOPLE_PER_ROCA = 15;
+export function setPeoplePerRoca(n) { PEOPLE_PER_ROCA = n; }
+
+/** Producción diaria: tope de kilos que se pueden prometer cada día. */
+export const CAPACITY = { cuboKg: 80, rocaKg: 20 };
 
 /** Bloques de entrega. startHour es la hora de inicio (formato 24 h). */
 export const SLOTS = [
