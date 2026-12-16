@@ -175,17 +175,21 @@ function screenProductos() {
 <div><p class="eyebrow">Lo que vendemos</p><h1 class="title" tabindex="-1">Productos</h1></div>
 
 <div class="pair">
-<section class="card card-ice" aria-labelledby="h-cubo">
-<div class="card-row"><h2 class="card-label" id="h-cubo">Hielo en cubo</h2><span class="card-label">${sizesText('cubo')}</span></div>
+<section class="card card-product card-ice" aria-labelledby="h-cubo">
+<div class="card-head"><div class="card-head-text">
+<h2 class="card-label" id="h-cubo">Hielo en cubo</h2>
 <span class="card-big">Cubo</span>
 <p class="card-copy">El hielo de siempre, para el asado o el cumpleaños.</p>
+</div><img class="card-art" src="img/hielo-cubo.svg" alt="" width="200" height="200"></div>
 ${sizeRows('cubo', 'de cubo')}
 </section>
 
-<section class="card card-dark" aria-labelledby="h-roca">
-<div class="card-row"><h2 class="card-label" id="h-roca">Tres Cubos Roca</h2><span class="card-label">Gourmet</span></div>
+<section class="card card-product card-dark" aria-labelledby="h-roca">
+<div class="card-head"><div class="card-head-text">
+<h2 class="card-label" id="h-roca">Tres Cubos Roca</h2>
 <span class="card-big">Roca</span>
 <p class="card-copy">Para whisky y coctelería. Más duro. Se derrite lento. No agua el trago.</p>
+</div><img class="card-art" src="img/hielo-roca.svg" alt="" width="200" height="200"></div>
 ${sizeRows('roca', 'Roca')}
 </section>
 </div>
