@@ -32,3 +32,11 @@ test('kilos de las bolsas y rango salen de la configuración', () => {
   assert.equal(r.rangeMin, 20);
   assert.equal(r.rangeMax, 40);
 });
+
+test('evento grande: pasa lo que hacemos en un día', async () => {
+  const { overCapacity } = await import('../src/calculator.js');
+  assert.equal(overCapacity(recommend(40, 'normal', 'vg').cart), false);
+  assert.equal(overCapacity(recommend(130, 'normal', 'vg').cart), false); // 97,5 kg: 79,5 cubo + 18 Roca
+  assert.equal(overCapacity(recommend(200, 'normal', 'vg').cart), true); // 150 kg
+  assert.equal(overCapacity({ pack40: 0, pack20: 0, cubo: 0, cubo1: 0, roca: 11, roca1: 0 }), true); // 22 kg de Roca
+});
