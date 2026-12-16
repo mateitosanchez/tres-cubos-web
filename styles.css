@@ -151,6 +151,9 @@ a { color: inherit; }
 .card-dark .card-label { color: var(--muted-dark); }
 .card-big { font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: 44px; line-height: 1; text-transform: uppercase; }
 .card-dark .card-big { color: var(--ice); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-head-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-art { flex: none; width: 96px; height: 96px; margin: -6px -8px -6px 0; }
 .card-price { font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: 24px; line-height: 1.1; text-align: right; }
 .card-sub { margin-top: 2px; font-family: var(--f-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-dark); }
 .card-copy { margin: 0; font-size: 14px; line-height: 1.45; }
@@ -417,6 +420,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .card { padding: 24px 28px; gap: 12px; }
   .card-big { font-size: 56px; }
+  .card-head-text { gap: 12px; }
+  .card-art { width: 150px; height: 150px; margin: -14px -10px -14px 0; }
   .card-copy { font-size: 15px; }
   .size-row { padding: 12px 0; }
   .size-kg { font-size: 28px; }
