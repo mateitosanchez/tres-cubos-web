@@ -422,6 +422,7 @@ ${fact(I.user, state.name.trim() || 'Sin nombre', false)}
 <section class="conf-msg">
 <h2 class="eyebrow">Así llega tu mensaje</h2>
 <div class="bubble">${esc(currentMessage(day))}</div>
+<div class="conf-send">${sendAction()}</div>
 </section>
 </div>
 </div>`;
@@ -446,6 +447,11 @@ function tabs() {
 
 function footBar() {
   if (state.screen !== 'confirmacion') return '';
+  return `<div class="footbar"><div class="bar-in">${sendAction()}</div></div>`;
+}
+
+/** Botón para enviar el pedido y su nota. En celular va en la barra de abajo; en computador, bajo el mensaje. */
+function sendAction() {
   const { day, missing, hasItems, fits, ready } = confData();
   const action = ready
     ? `<a class="btn btn-ice" href="${waLink(currentMessage(day))}" target="_blank" rel="noopener" data-action="send">${I.wa}Enviar pedido por WhatsApp</a>`
@@ -454,7 +460,7 @@ function footBar() {
   if (!hasItems) note = 'Tu pedido está vacío';
   else if (!fits) note = 'Ese día ya no nos queda hielo para todo el pedido';
   else if (!ready) note = 'Falta: ' + missing.join(', ');
-  return `<div class="footbar"><div class="bar-in">${action}<p class="mono-note">${note}</p></div></div>`;
+  return `${action}<p class="mono-note">${note}</p>`;
 }
 
 function header() {

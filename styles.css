@@ -320,6 +320,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   display: flex; flex-direction: column; gap: 8px;
 }
 .footbar .mono-note { text-align: center; }
+.conf-send { display: none; }
 
 /* ============================================================
    Computador (desde 900px): página normal a pantalla completa
@@ -453,11 +454,11 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   .cartbar, .footbar { position: sticky; bottom: 0; z-index: 15; }
   .cartbar { height: 76px; padding: 0 40px; }
   .cartbar.on-rep { display: none; }
-  .footbar { padding: 16px 40px; }
   .bar-in { display: flex; width: 100%; max-width: 1160px; margin: 0 auto; align-items: center; justify-content: space-between; gap: 16px; }
-  .footbar .bar-in { flex-direction: row-reverse; }
-  .footbar .mono-note { text-align: left; }
-  .footbar .btn { width: auto; padding: 0 28px; }
+  /* En computador el botón de enviar va bajo el mensaje, no en una barra */
+  .app .footbar { display: none; }
+  .conf-send { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .conf-send .mono-note { text-align: center; }
   .cartbar .btn { min-height: 48px; padding: 0 24px; }
   .cartbar-total { font-size: 24px; }
 }
