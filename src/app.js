@@ -1,7 +1,7 @@
 import { WHATSAPP, PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA, API_URL, CAPACITY } from './config.js';
 import { fmt, fmtKg, price, lines, deliveryText, emptyCart, zoneRule, BAGS } from './pricing.js';
 import { recommend, clampGuests, MAX_GUESTS, overCapacity } from './calculator.js?v=8';
-import { upcomingDays } from './dates.js';
+import { upcomingDays, SAME_DAY_CUTOFF_HOUR } from './dates.js?v=9';
 import { buildMessage, waLink, missingFields, bigEventMessage } from './message.js?v=8';
 import { live, applyStored, loadRemote, sendOrder, newOrderId } from './remote.js';
 import { roomOn, fitsOn, roomText } from './capacity.js';
@@ -129,36 +129,28 @@ function screenInicio() {
 ${homeMore()}`;
 }
 
-/** Solo en computador: razones para pedir y vitrina de productos. */
+/** Debajo de la portada: vitrina de productos, cómo pedir, negocios y preguntas. */
 function homeMore() {
-  const why = (icon, title, text) => `<div class="why-item"><span class="why-icon">${icon}</span><h2>${title}</h2><p>${text}</p></div>`;
   const packFrom = Math.min(...Object.values(PACKS).map((k) => k.price));
   const step = (n, title, text) => `<li class="how-step"><span class="how-num" aria-hidden="true">${n}</span><div><h3>${title}</h3><p>${text}</p></div></li>`;
   return `<div class="home-more">
-<section class="why" aria-label="Por qué pedir a Tres Cubos">
-<div class="wrap why-in">
-${why(I.calL, 'Llega cuando lo necesitas', 'Repartimos viernes, sábado, domingo y feriados, en el bloque horario que elijas.')}
-${why(I.calcL, 'Sabes cuánto pedir', 'Dinos cuántas personas van y la calculadora arma el pedido más conveniente.')}
-${why(I.refresh, 'Hielo duro y limpio', 'Hecho en nuestra fábrica de Valle Grande. Si llega pegado o aguado, te lo cambiamos.')}
-</div>
-</section>
 <section class="showcase" aria-labelledby="h-show">
 <div class="wrap">
 <h2 class="show-title" id="h-show">Elige tu hielo</h2>
 <div class="show-grid">
 <button type="button" class="show-card show-cubo" data-action="go" data-id="productos">
-<span class="show-name">Hielo en cubo</span><span class="show-big">Cubo</span>
+<span class="show-big">Cubo</span>
 <span class="show-copy">El hielo de siempre, para el asado o el cumpleaños. ${sizesText('cubo')}.</span>
 <span class="show-foot"><span class="show-price">Desde ${fmt(fromPrice('cubo'))}</span><span class="show-go">Ver ${I.arrow}</span></span>
 </button>
 <button type="button" class="show-card show-roca" data-action="go" data-id="productos">
-<span class="show-name">Tres Cubos Roca</span><span class="show-big">Roca</span>
-<span class="show-copy">Para whisky y coctelería. Más duro, se derrite lento y no agua el trago. ${sizesText('roca')}.</span>
+<span class="show-big">Roca</span>
+<span class="show-copy">Tres Cubos Roca, para whisky y coctelería. Más duro, se derrite lento y no agua el trago. ${sizesText('roca')}.</span>
 <span class="show-foot"><span class="show-price">Desde ${fmt(fromPrice('roca'))}</span><span class="show-go">Ver ${I.arrow}</span></span>
 </button>
 <button type="button" class="show-card show-packs" data-action="go" data-id="productos">
-<span class="show-name">Packs para eventos</span><span class="show-big">20 · 40</span>
-<span class="show-copy">Cubo y Roca listos para tu asado, con despacho incluido en Valle Grande.</span>
+<span class="show-big">Packs</span>
+<span class="show-copy">Pack 20 y Pack 40: cubo y Roca listos para tu asado, con despacho incluido en Valle Grande.</span>
 <span class="show-foot"><span class="show-price">Desde ${fmt(packFrom)}</span><span class="show-go">Ver ${I.arrow}</span></span>
 </button>
 </div>
@@ -178,14 +170,55 @@ ${step(3, 'Envíalo por WhatsApp', 'Se abre WhatsApp con tu pedido ya escrito. T
 </div>
 </div>
 </section>
+${bizSection()}
+${faqSection()}
 </div>`;
+}
+
+const cutoffText = () => pad2(SAME_DAY_CUTOFF_HOUR) + ':00';
+function pad2(n) { return String(n).padStart(2, '0'); }
+const zonesText = () => ZONES.map((z) => z.name).join(', ').replace(/, ([^,]*)$/, ' y $1');
+
+/** Botillerías, minimarkets y bares: sin precios, se conversa por WhatsApp. */
+function bizSection() {
+  const msg = 'Hola Tres Cubos, tengo un negocio y me interesa un pedido fijo de hielo cada semana.\n\n'
+    + 'Negocio: [nombre]\nComuna: [comuna]\nBolsas por semana: [cantidad]';
+  return `<section class="biz" aria-labelledby="h-biz">
+<div class="wrap biz-in">
+<div class="biz-text">
+<h2 class="biz-title" id="h-biz">¿Vendes hielo en tu negocio?</h2>
+<p class="biz-copy">Para botillerías, minimarkets y bares: te llevamos un pedido fijo el mismo día cada semana, desde 10 bolsas, y si se te acaba el fin de semana te reponemos. Escríbenos y te contamos cómo trabajamos con negocios.</p>
+</div>
+<a class="btn btn-ice biz-btn" href="${waLink(msg)}" target="_blank" rel="noopener">${I.wa}Hablemos por WhatsApp</a>
+</div>
+</section>`;
+}
+
+/** Preguntas frecuentes. */
+function faqSection() {
+  const q = (title, body) => `<details class="faq-item"><summary>${title}</summary><div class="faq-body">${body}</div></details>`;
+  const fee = DELIVERY.fee; const free = DELIVERY.freeMinKg;
+  return `<section class="faq" aria-labelledby="h-faq">
+<div class="wrap">
+<h2 class="show-title" id="h-faq">Preguntas frecuentes</h2>
+<div class="faq-list">
+${q(`¿Hasta qué hora puedo pedir para hoy?`, `<p>Hasta las ${cutoffText()}. Después de esa hora, puedes pedir para el próximo día de reparto.</p>`)}
+${q('¿Qué días reparten?', '<p>Viernes, sábado, domingo y feriados, entre 11:00 y 20:00. Tú eliges el bloque horario y la hora exacta la confirmamos por WhatsApp.</p>')}
+${q('¿Dónde reparten y cuánto cuesta el despacho?', `<p>Repartimos en ${zonesText()}. El despacho es gratis desde ${fmtKg(free.vg)} kg en Valle Grande y desde ${fmtKg(free.other)} kg en las otras comunas. Si pides menos, cuesta ${fmt(fee.vg)} en Valle Grande y ${fmt(fee.other)} en las demás.</p>`)}
+${q('¿Cómo pago?', '<p>Por transferencia. Los datos para transferir te los mandamos por WhatsApp.</p>')}
+${q('¿Cuánto hielo necesito para mi evento?', `<p>Entre ${fmtKg(Math.min(...RATES.map((r) => r.kgPerPerson)))} y ${fmtKg(Math.max(...RATES.map((r) => r.kgPerPerson)))} kg por persona, según el calor. La calculadora te dice cuánto y arma el pedido más conveniente.</p><button type="button" class="faq-link" data-action="go" data-id="calculadora">Calcular mi hielo ${I.arrow}</button>`)}
+${q('¿Qué diferencia hay entre el cubo y la Roca?', '<p>El cubo es el hielo de siempre, para el asado o el cumpleaños. La Roca es más dura y se derrite lento, así que no agua el whisky ni los tragos.</p>')}
+${q('¿Y si el hielo llega pegado o aguado?', '<p>Te lo cambiamos. Avísanos por WhatsApp.</p>')}
+</div>
+</div>
+</section>`;
 }
 
 function screenProductos() {
   const c = state.cart;
   const p20 = PACKS.pack20; const p40 = PACKS.pack40;
   return `<div class="screen">
-<div><p class="eyebrow">Lo que vendemos</p><h1 class="title" tabindex="-1">Productos</h1></div>
+<div><h1 class="title" tabindex="-1">Productos</h1></div>
 
 <div class="pair">
 <section class="card card-product card-ice" aria-labelledby="h-cubo">
@@ -281,7 +314,7 @@ ${lineRows(lines(rec.cart))}
 
 function screenCalculadora() {
   return `<div class="screen">
-<div><p class="eyebrow">Para eventos</p><h1 class="title" tabindex="-1">Calcula tu hielo</h1></div>
+<div><h1 class="title" tabindex="-1">Calcula tu hielo</h1></div>
 <div class="calc-grid">
 <section class="panel">
 <label for="invitados" class="field-label" style="margin:0">¿Cuántas personas van?</label>
@@ -334,7 +367,7 @@ ${lineRows(lines(state.cart))}
 <button type="button" class="btn btn-ink" data-action="go" data-id="confirmacion">Revisar pedido${I.arrow}</button>
 </section>`;
   return `<div class="screen" style="gap:16px">
-<div><p class="eyebrow">Despacho y horarios</p><h1 class="title" tabindex="-1">Zona de reparto</h1></div>
+<div><h1 class="title" tabindex="-1">Zona de reparto</h1></div>
 <div class="rep-grid">
 <aside class="rep-side">
 <section class="promise">
@@ -363,6 +396,7 @@ ${ds.map((d) => {
   }).join('')}
 </div>
 ${fitNote(day)}
+<p class="mono-note" style="margin-top:8px">Para el mismo día, pide antes de las ${cutoffText()}</p>
 </fieldset>
 
 <fieldset>
@@ -428,7 +462,7 @@ function screenConfirmacion() {
   const fact = (icon, text, missing) => `<div class="fact${missing ? ' missing' : ''}">${icon}<span>${esc(text)}</span></div>`;
   return `<div class="screen" style="padding-top:8px;gap:12px">
 <button type="button" class="back" data-action="go" data-id="reparto">${I.back}Cambiar entrega</button>
-<div><p class="eyebrow">Último paso</p><h1 class="title" tabindex="-1">Tu pedido</h1></div>
+<div><h1 class="title" tabindex="-1">Tu pedido</h1></div>
 <div class="conf-grid">
 <div class="conf-main">
 <section class="summary">

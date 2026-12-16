@@ -55,6 +55,9 @@ try {
   const waHref = await page.getByRole('link', { name: 'Pedir por WhatsApp' }).getAttribute('href');
   check(waHref.includes('text=Hola%20Tres%20Cubos'), 'Inicio: link de WhatsApp con saludo');
   await shot(page, '1-inicio');
+  const bizHref = await page.getByRole('link', { name: 'Hablemos por WhatsApp' }).getAttribute('href');
+  check(decodeURIComponent(bizHref).includes('pedido fijo de hielo cada semana'), 'Inicio: negocios escriben por WhatsApp, sin precios');
+  check(await page.locator('.faq-item').count() === 7, 'Inicio: 7 preguntas frecuentes');
 
   // 2. Calculadora
   await page.getByRole('button', { name: '¿Cuánto hielo necesito?' }).click();
