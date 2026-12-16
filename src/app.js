@@ -175,7 +175,7 @@ function screenProductos() {
 <div><p class="eyebrow">Lo que vendemos</p><h1 class="title" tabindex="-1">Productos</h1></div>
 
 <div class="pair">
-<section class="card card-ice" aria-labelledby="h-cubo">
+<section class="card card-product card-ice" aria-labelledby="h-cubo">
 <div class="card-head"><div class="card-head-text">
 <h2 class="card-label" id="h-cubo">Hielo en cubo</h2>
 <span class="card-big">Cubo</span>
@@ -184,7 +184,7 @@ function screenProductos() {
 ${sizeRows('cubo', 'de cubo')}
 </section>
 
-<section class="card card-dark" aria-labelledby="h-roca">
+<section class="card card-product card-dark" aria-labelledby="h-roca">
 <div class="card-head"><div class="card-head-text">
 <h2 class="card-label" id="h-roca">Tres Cubos Roca</h2>
 <span class="card-big">Roca</span>
