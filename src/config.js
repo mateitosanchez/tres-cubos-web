@@ -15,29 +15,36 @@ export const WHATSAPP = '56998727343';
  */
 export const API_URL = 'https://script.google.com/macros/s/AKfycbyQNRGzdtyAUCVDEpCrgShsI5RzcyXc6QEzCXhFYez-igv1BGRzK5Mpo07zoeLSxFzdOA/exec';
 
-/** Bolsas sueltas. */
+/**
+ * Bolsas sueltas. Cada hielo viene en dos tamaños: "cubo" y "roca" son las bolsas grandes
+ * (las que traen los packs) y "cubo1" y "roca1" las de 1 kg.
+ * `type` dice de qué hielo es (cuenta para el tope diario de ese hielo).
+ * `on` = se vende: si la planilla no trae el precio de una bolsa de 1 kg, no se muestra.
+ */
 export const PRODUCTS = {
-  cubo: { price: 1990, kg: 2, max: 60, title: 'Hielo en cubo', detail: 'Bolsa 2 kg' },
-  roca: { price: 2990, kg: 1.5, max: 30, title: 'Tres Cubos Roca', detail: 'Bolsa 1,5 kg, para whisky' },
+  cubo1: { type: 'cubo', price: 1050, kg: 1, max: 60, on: true, title: 'Hielo en cubo', detail: 'Bolsa 1 kg' },
+  cubo: { type: 'cubo', price: 1990, kg: 2, max: 60, on: true, title: 'Hielo en cubo', detail: 'Bolsa 2 kg' },
+  roca1: { type: 'roca', price: 1200, kg: 1, max: 30, on: true, title: 'Tres Cubos Roca', detail: 'Bolsa 1 kg, para whisky' },
+  roca: { type: 'roca', price: 2050, kg: 2, max: 30, on: true, title: 'Tres Cubos Roca', detail: 'Bolsa 2 kg, para whisky' },
 };
 
-/** Packs para eventos: cuántas bolsas de cada tipo trae y su precio. */
+/** Packs para eventos: cuántas bolsas grandes (2 kg) de cada hielo trae y su precio. */
 export const PACKS = {
-  pack40: { price: 29900, cubo: 12, roca: 3, max: 3, title: 'Pack 40 personas', detail: '12 bolsas de cubo + 3 Roca' },
-  pack20: { price: 19700, cubo: 8, roca: 2, max: 6, title: 'Pack 20 personas', detail: '8 bolsas de cubo + 2 Roca' },
+  pack40: { price: 27000, cubo: 12, roca: 3, max: 3, title: 'Pack 40 personas', detail: '12 cubo 2 kg + 3 Roca 2 kg' },
+  pack20: { price: 16200, cubo: 8, roca: 1, max: 6, title: 'Pack 20 personas', detail: '8 cubo 2 kg + 1 Roca 2 kg' },
 };
 
 /** Comunas de reparto. "vg" usa las reglas de Valle Grande; el resto, las de "other". */
 export const ZONES = [
-  { id: 'vg', name: 'Valle Grande', rule: 'Gratis desde 5 bolsas' },
-  { id: 'lampa', name: 'Lampa', rule: 'Gratis desde 8 bolsas' },
-  { id: 'colina', name: 'Colina', rule: 'Gratis desde 8 bolsas' },
-  { id: 'chicureo', name: 'Chicureo', rule: 'Gratis desde 8 bolsas' },
+  { id: 'vg', name: 'Valle Grande' },
+  { id: 'lampa', name: 'Lampa' },
+  { id: 'colina', name: 'Colina' },
+  { id: 'chicureo', name: 'Chicureo' },
 ];
 
 /** Reglas de despacho. */
 export const DELIVERY = {
-  freeMin: { vg: 5, other: 8 }, // bolsas sueltas desde las que el despacho es gratis
+  freeMinKg: { vg: 10, other: 16 }, // kilos en bolsas sueltas desde los que el despacho es gratis
   fee: { vg: 2500, other: 3000 }, // costo si no se llega al mínimo
   pack20Fee: 1500, // Pack 20 fuera de Valle Grande
 };

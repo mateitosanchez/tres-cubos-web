@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recommend } from '../src/calculator.js';
+import { recommend, cuboFor } from '../src/calculator.js';
 
-test('asado de 40 personas, día normal, Valle Grande', () => {
+test('asado de 40 personas, día normal, Valle Grande: un Pack 40', () => {
   const r = recommend(40, 'normal', 'vg');
-  assert.equal(r.target, 30); assert.equal(r.roca, 3); assert.equal(r.cubo, 13);
-  assert.deepEqual(r.cart, { pack40: 1, pack20: 0, cubo: 1, roca: 0 });
-  assert.equal(r.p.total, 31890); assert.equal(r.savings, 2950);
+  assert.equal(r.target, 30); assert.equal(r.roca, 3); assert.equal(r.cubo, 12); assert.equal(r.cubo1, 0);
+  assert.deepEqual(r.cart, { pack40: 1, pack20: 0, cubo: 0, cubo1: 0, roca: 0, roca1: 0 });
+  assert.equal(r.p.total, 27000); assert.equal(r.savings, 3030);
 });
 test('calor sube los kilos', () => { assert.equal(recommend(40, 'calor', 'vg').target, 40); });
 test('invitados fuera de rango se acotan', () => {
@@ -15,13 +15,20 @@ test('invitados fuera de rango se acotan', () => {
     assert.equal(r.g, g); assert.ok(Number.isFinite(r.p.total));
   }
 });
-test('4 personas no recomienda packs', () => {
-  const r = recommend(4, 'normal', 'vg');
+test('4 personas: sin packs, completa con una bolsa de 1 kg', () => {
+  const r = recommend(4, 'normal', 'vg'); // 3 kg
   assert.equal(r.cart.pack40 + r.cart.pack20, 0);
+  assert.equal(r.cart.cubo, 1); assert.equal(r.cart.cubo1, 1);
+});
+test('la bolsa de 1 kg se usa solo si sale más barato', () => {
+  assert.deepEqual(cuboFor(5), { cubo: 2, cubo1: 1 }); // $5.030 en vez de $5.970
+  assert.deepEqual(cuboFor(5.25), { cubo: 3, cubo1: 0 }); // 2 de 1 kg saldría más caro
+  assert.deepEqual(cuboFor(6), { cubo: 3, cubo1: 0 });
+  assert.deepEqual(cuboFor(0), { cubo: 0, cubo1: 0 });
 });
 test('kilos de las bolsas y rango salen de la configuración', () => {
   const r = recommend(40, 'normal', 'vg');
-  assert.equal(r.bagsKg, 30.5);
+  assert.equal(r.bagsKg, 30);
   assert.equal(r.rangeMin, 20);
   assert.equal(r.rangeMax, 40);
 });

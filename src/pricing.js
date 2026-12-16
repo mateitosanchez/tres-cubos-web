@@ -1,6 +1,9 @@
 import { PRODUCTS, PACKS, DELIVERY } from './config.js';
 
-const ITEMS = ['pack40', 'pack20', 'cubo', 'roca'];
+/** Orden en que aparecen las cosas en el pedido y en el mensaje. */
+export const ITEMS = ['pack40', 'pack20', 'cubo', 'cubo1', 'roca', 'roca1'];
+/** Bolsas sueltas. */
+export const BAGS = ['cubo', 'cubo1', 'roca', 'roca1'];
 
 /** $31.890 */
 export function fmt(n) {
@@ -13,34 +16,48 @@ export function fmtKg(k) {
 }
 
 export function emptyCart() {
-  return { pack40: 0, pack20: 0, cubo: 0, roca: 0 };
+  return { pack40: 0, pack20: 0, cubo: 0, cubo1: 0, roca: 0, roca1: 0 };
+}
+
+/** Kilos de cubo y de Roca de un carrito, contando los que vienen en los packs. */
+export function kgOf(cart) {
+  const out = { cubo: 0, roca: 0 };
+  for (const id of BAGS) out[PRODUCTS[id].type] += (cart[id] || 0) * PRODUCTS[id].kg;
+  for (const id of ['pack40', 'pack20']) {
+    const n = cart[id] || 0;
+    out.cubo += n * PACKS[id].cubo * PRODUCTS.cubo.kg;
+    out.roca += n * PACKS[id].roca * PRODUCTS.roca.kg;
+  }
+  return out;
 }
 
 /** Precio, bolsas, kilos y despacho de un carrito para una comuna. */
 export function price(cart, zoneId) {
-  const { pack40, pack20, cubo, roca } = cart;
-  const goods = pack40 * PACKS.pack40.price + pack20 * PACKS.pack20.price
-    + cubo * PRODUCTS.cubo.price + roca * PRODUCTS.roca.price;
-  const cuboBags = pack40 * PACKS.pack40.cubo + pack20 * PACKS.pack20.cubo + cubo;
-  const rocaBags = pack40 * PACKS.pack40.roca + pack20 * PACKS.pack20.roca + roca;
-  const bags = cuboBags + rocaBags;
-  const kg = cuboBags * PRODUCTS.cubo.kg + rocaBags * PRODUCTS.roca.kg;
+  const c = { ...emptyCart(), ...cart };
+  let goods = c.pack40 * PACKS.pack40.price + c.pack20 * PACKS.pack20.price;
+  let bags = c.pack40 * (PACKS.pack40.cubo + PACKS.pack40.roca) + c.pack20 * (PACKS.pack20.cubo + PACKS.pack20.roca);
+  for (const id of BAGS) {
+    goods += c[id] * PRODUCTS[id].price;
+    bags += c[id];
+  }
+  const k = kgOf(c);
+  const kg = k.cubo + k.roca;
   const area = zoneId === 'vg' ? 'vg' : 'other';
 
   let delivery = 0;
   let kind = 'gratis';
-  let missing = 0;
+  let missing = 0; // kilos que faltan para el despacho gratis
   if (bags === 0) {
     kind = 'none';
-  } else if (pack40 > 0) {
+  } else if (c.pack40 > 0) {
     kind = 'incluido';
-  } else if (pack20 > 0) {
+  } else if (c.pack20 > 0) {
     if (area === 'vg') kind = 'incluido';
     else { delivery = DELIVERY.pack20Fee; kind = 'pack20'; }
-  } else if (bags < DELIVERY.freeMin[area]) {
+  } else if (kg < DELIVERY.freeMinKg[area] - 1e-9) {
     delivery = DELIVERY.fee[area];
     kind = 'cobrado';
-    missing = DELIVERY.freeMin[area] - bags;
+    missing = Math.round((DELIVERY.freeMinKg[area] - kg) * 10) / 10;
   }
   return { goods, delivery, total: goods + delivery, bags, kg, kind, missing };
 }
@@ -60,4 +77,9 @@ export function deliveryText(p) {
   if (p.kind === 'incluido') return 'Incluido';
   if (p.kind === 'gratis') return 'Gratis';
   return fmt(p.delivery);
+}
+
+/** "Gratis desde 10 kg" para una comuna. */
+export function zoneRule(zoneId) {
+  return 'Gratis desde ' + fmtKg(DELIVERY.freeMinKg[zoneId === 'vg' ? 'vg' : 'other']) + ' kg';
 }

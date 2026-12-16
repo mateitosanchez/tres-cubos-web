@@ -62,8 +62,8 @@ try {
   await calc.waitFor();
   const calcText = (await calc.innerText()).replace(/\s+/g, ' ');
   check(/30 kg/i.test(calcText), 'Calculadora: 30 kg para 40 personas');
-  check(calcText.includes('$31.890'), 'Calculadora: total $31.890');
-  check(calcText.includes('Ahorras $2.950'), 'Calculadora: ahorro $2.950');
+  check(calcText.includes('$27.000'), 'Calculadora: total $27.000 (un Pack 40)');
+  check(calcText.includes('Ahorras $3.030'), 'Calculadora: ahorro $3.030');
   await shot(page, '3-calculadora');
 
   // 3. Reparto
@@ -80,7 +80,7 @@ try {
   await page.getByRole('heading', { name: 'Tu pedido' }).waitFor();
   const sendHref = await page.getByRole('link', { name: 'Enviar pedido por WhatsApp' }).getAttribute('href');
   const sent = decodeURIComponent(sendHref.split('?text=')[1]);
-  check(sent.includes('Total: $31.890'), 'Confirmación: mensaje con el total');
+  check(sent.includes('Total: $27.000'), 'Confirmación: mensaje con el total');
   check(sent.includes('Dirección: Pasaje Los Quillayes 482'), 'Confirmación: mensaje con la dirección');
   check(sent.includes('Nombre: Carolina'), 'Confirmación: mensaje con el nombre');
   await shot(page, '5-confirmacion');
@@ -90,11 +90,15 @@ try {
   await page.getByRole('button', { name: 'Productos' }).click();
   await page.getByRole('heading', { name: 'Productos' }).waitFor();
   await shot(page, '2-productos');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  check(await page.getByText('$1.050').count() > 0 && await page.getByText('$1.200').count() > 0, 'Productos: bolsas de 1 kg de cubo ($1.050) y Roca ($1.200)');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Agregar una bolsa de cubo de 2 kg' }).click();
+  await page.getByRole('button', { name: 'Agregar una bolsa de cubo de 1 kg' }).click();
+  await shot(page, '2b-productos-con-bolsas');
   await page.getByRole('button', { name: 'Elegir entrega' }).click();
   await page.locator('[data-action="zone"][data-id="lampa"]').click();
   const note = await page.locator('#delivery-note').innerText();
-  check(note.includes('Con 5 bolsas más, es gratis'), 'Reparto: aviso de bolsas que faltan en Lampa');
+  check(note.includes('Con 9 kg más, es gratis'), 'Reparto: aviso de kilos que faltan en Lampa (7 de 16 kg)');
+  check((await page.locator('.rep-summary').innerText()).includes('Bolsa 1 kg'), 'Reparto: el resumen muestra la bolsa de 1 kg');
 
   // 7. Revisión final: casos borde
   // 7a. Pedido de evento editado a mano ya no dice "Es para 40 personas"
@@ -103,8 +107,8 @@ try {
   await page.getByRole('button', { name: 'Armar este pedido' }).click();
   await page.getByRole('button', { name: 'Productos' }).click();
   await page.getByRole('button', { name: 'Quitar un Pack 40 personas' }).click();
-  await page.getByRole('button', { name: 'Quitar una bolsa de cubo' }).click();
-  await page.getByRole('button', { name: 'Agregar una bolsa Roca' }).click();
+  await page.getByRole('button', { name: 'Agregar una bolsa de cubo de 1 kg' }).click();
+  await page.getByRole('button', { name: 'Agregar una bolsa Roca de 2 kg' }).click();
   await page.getByRole('button', { name: 'Elegir entrega' }).click();
   await page.getByRole('button', { name: 'Revisar pedido' }).click();
   check(!(await page.locator('.bubble').innerText()).includes('Es para'), 'Revisión: pedido editado a mano no dice "Es para N personas"');
@@ -128,7 +132,7 @@ try {
   await clockPage.clock.install({ time: new Date(2026, 11, 19, 10, 50) });
   await clockPage.goto(base);
   await clockPage.getByRole('button', { name: 'Productos' }).click();
-  for (let i = 0; i < 5; i++) await clockPage.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  for (let i = 0; i < 5; i++) await clockPage.getByRole('button', { name: 'Agregar una bolsa de cubo de 2 kg' }).click();
   await clockPage.getByRole('button', { name: 'Elegir entrega' }).click();
   await clockPage.locator('[data-action="day"][data-id="2026-12-19"]').click();
   await clockPage.locator('[data-action="slot"][data-id="s1"]').click();
@@ -171,20 +175,22 @@ try {
   await sheet.getByRole('button', { name: 'Productos' }).click();
   await sheet.getByText('$2.190').first().waitFor();
   check(true, 'Planilla: la web muestra el precio de la planilla ($2.190)');
-  for (let i = 0; i < 5; i++) await sheet.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  check(await sheet.getByRole('button', { name: 'Agregar una bolsa de cubo de 1 kg' }).count() === 0,
+    'Planilla sin precios de 1 kg: no ofrece bolsas de 1 kg');
+  for (let i = 0; i < 5; i++) await sheet.getByRole('button', { name: 'Agregar una bolsa de cubo de 2 kg' }).click();
   await sheet.getByRole('button', { name: 'Elegir entrega' }).click();
   const full = sheet.locator('[data-action="day"][data-id="2026-12-19"]');
   check(await full.isDisabled() && /lleno/i.test(await full.innerText()), 'Planilla: sábado lleno aparece como "Lleno" y no se puede elegir');
   await sheet.locator('[data-action="day"][data-id="2026-12-18"]').click();
   await sheet.locator('[data-action="slot"][data-id="s2"]').click();
   await sheet.getByLabel('Dirección').fill('Calle 1');
-  check((await sheet.locator('.help-warn').innerText()).includes('4 bolsas de cubo'), 'Planilla: avisa que el viernes solo quedan 4 bolsas de cubo');
+  check((await sheet.locator('.help-warn').innerText()).includes('8 kg de cubo'), 'Planilla: avisa que el viernes solo quedan 8 kg de cubo');
   await shot(sheet, '7-dia-casi-lleno');
   await sheet.getByRole('button', { name: 'Revisar pedido' }).click();
   check(await sheet.getByRole('link', { name: 'Enviar pedido por WhatsApp' }).count() === 0, 'Planilla: no deja enviar un pedido que no cabe');
   await sheet.getByRole('button', { name: 'Cambiar día o pedido' }).click();
   await sheet.getByRole('button', { name: 'Productos' }).click();
-  await sheet.getByRole('button', { name: 'Quitar una bolsa de cubo' }).click();
+  await sheet.getByRole('button', { name: 'Quitar una bolsa de cubo de 2 kg' }).click();
   await sheet.getByRole('button', { name: 'Elegir entrega' }).click();
   await sheet.getByRole('button', { name: 'Revisar pedido' }).click();
   const link = sheet.getByRole('link', { name: 'Enviar pedido por WhatsApp' });
@@ -219,7 +225,7 @@ try {
   await shot(desk, '7-escritorio-productos');
   await desk.evaluate(() => window.scrollTo(0, 300));
   const before = await desk.evaluate(() => window.scrollY);
-  await desk.getByRole('button', { name: 'Agregar una bolsa de cubo' }).click();
+  await desk.getByRole('button', { name: 'Agregar una bolsa de cubo de 2 kg' }).click();
   const after = await desk.evaluate(() => window.scrollY);
   check(before > 0 && Math.abs(before - after) <= 2, 'Escritorio: tocar + no mueve la página');
 
@@ -233,7 +239,7 @@ try {
   await desk.getByRole('button', { name: 'Armar este pedido' }).click();
   await desk.getByRole('heading', { name: 'Zona de reparto' }).waitFor();
   check(await desk.locator('.rep-summary').isVisible(), 'Escritorio: resumen del pedido al costado en Reparto');
-  check((await desk.locator('.rep-summary').innerText()).includes('$31.890'), 'Escritorio: resumen con el total');
+  check((await desk.locator('.rep-summary').innerText()).includes('$27.000'), 'Escritorio: resumen con el total');
   check(!(await desk.locator('.cartbar').isVisible()), 'Escritorio: sin barra repetida en Reparto');
   await desk.locator('[data-action="day"]').first().click();
   await desk.locator('[data-action="slot"]:not([disabled])').first().click();
@@ -241,7 +247,7 @@ try {
   await shot(desk, '9-escritorio-reparto');
   await desk.getByRole('button', { name: 'Revisar pedido' }).click();
   const deskHref = await desk.getByRole('link', { name: 'Enviar pedido por WhatsApp' }).getAttribute('href');
-  check(decodeURIComponent(deskHref).includes('Total: $31.890'), 'Escritorio: pedido completo llega a WhatsApp');
+  check(decodeURIComponent(deskHref).includes('Total: $27.000'), 'Escritorio: pedido completo llega a WhatsApp');
   await shot(desk, '10-escritorio-confirmacion');
 
   for (const [w, h] of [[768, 1024], [960, 700]]) {

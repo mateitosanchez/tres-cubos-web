@@ -1,5 +1,5 @@
 import { WHATSAPP, PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA, API_URL } from './config.js';
-import { fmt, fmtKg, price, lines, deliveryText, emptyCart } from './pricing.js';
+import { fmt, fmtKg, price, lines, deliveryText, emptyCart, zoneRule, BAGS } from './pricing.js';
 import { recommend, clampGuests, MAX_GUESTS } from './calculator.js';
 import { upcomingDays } from './dates.js';
 import { buildMessage, waLink, missingFields } from './message.js';
@@ -86,6 +86,26 @@ function opt(action, id, pressed, inner, cls = '', extra = '') {
   return `<button type="button" class="opt ${cls}" data-action="${action}" data-id="${id}" aria-pressed="${pressed}" ${extra}>${inner}</button>`;
 }
 
+/** Bolsas que se venden de un hielo, de la más chica a la más grande: ['cubo1', 'cubo']. */
+const sizesOf = (type) => BAGS.filter((id) => PRODUCTS[id].type === type && PRODUCTS[id].on)
+  .sort((a, b) => PRODUCTS[a].kg - PRODUCTS[b].kg);
+/** "Bolsas de 1 y 2 kg" · "Bolsa de 2 kg" */
+function sizesText(type) {
+  const kgs = sizesOf(type).map((id) => fmtKg(PRODUCTS[id].kg));
+  return (kgs.length > 1 ? 'Bolsas de ' : 'Bolsa de ') + kgs.join(' y ').replace(/ y (?=.* y )/g, ', ') + ' kg';
+}
+const fromPrice = (type) => Math.min(...sizesOf(type).map((id) => PRODUCTS[id].price));
+
+/** Una fila por tamaño de bolsa: kilos, precio y cuántas. */
+function sizeRows(type, name) {
+  const c = state.cart;
+  return `<div class="sizes">${sizesOf(type).map((id) => {
+    const pr = PRODUCTS[id];
+    const kg = fmtKg(pr.kg);
+    return `<div class="size-row"><div class="size-info"><span class="size-kg">${kg} kg</span><span class="size-price">${fmt(pr.price)}</span></div>${stepper(id, c[id], pr.max, `una bolsa ${name} de ${kg} kg`)}</div>`;
+  }).join('')}</div>`;
+}
+
 // ---------- Pantallas ----------
 function screenInicio() {
   const wa = waLink('Hola Tres Cubos, quiero pedir hielo.');
@@ -128,14 +148,14 @@ ${why(I.refresh, 'Hielo duro y limpio', 'Hecho en nuestra fábrica de Valle Gran
 <h2 class="show-title" id="h-show">Elige tu hielo</h2>
 <div class="show-grid">
 <button type="button" class="show-card show-cubo" data-action="go" data-id="productos">
-<span class="show-name">Hielo en cubo</span><span class="show-big">2 kg</span>
-<span class="show-copy">El hielo de siempre, para el asado o el cumpleaños.</span>
-<span class="show-foot"><span class="show-price">${fmt(PRODUCTS.cubo.price)}</span><span class="show-go">Ver ${I.arrow}</span></span>
+<span class="show-name">Hielo en cubo</span><span class="show-big">Cubo</span>
+<span class="show-copy">El hielo de siempre, para el asado o el cumpleaños. ${sizesText('cubo')}.</span>
+<span class="show-foot"><span class="show-price">Desde ${fmt(fromPrice('cubo'))}</span><span class="show-go">Ver ${I.arrow}</span></span>
 </button>
 <button type="button" class="show-card show-roca" data-action="go" data-id="productos">
 <span class="show-name">Tres Cubos Roca</span><span class="show-big">Roca</span>
-<span class="show-copy">Para whisky y coctelería. Más duro, se derrite lento y no agua el trago.</span>
-<span class="show-foot"><span class="show-price">${fmt(PRODUCTS.roca.price)}</span><span class="show-go">Ver ${I.arrow}</span></span>
+<span class="show-copy">Para whisky y coctelería. Más duro, se derrite lento y no agua el trago. ${sizesText('roca')}.</span>
+<span class="show-foot"><span class="show-price">Desde ${fmt(fromPrice('roca'))}</span><span class="show-go">Ver ${I.arrow}</span></span>
 </button>
 <button type="button" class="show-card show-packs" data-action="go" data-id="productos">
 <span class="show-name">Packs para eventos</span><span class="show-big">20 · 40</span>
@@ -156,17 +176,17 @@ function screenProductos() {
 
 <div class="pair">
 <section class="card card-ice" aria-labelledby="h-cubo">
-<div class="card-row"><h2 class="card-label" id="h-cubo">Hielo en cubo</h2><span class="card-label">Bolsa</span></div>
-<div class="card-row end"><span class="card-big">2 kg</span><span class="card-price">${fmt(PRODUCTS.cubo.price)}</span></div>
+<div class="card-row"><h2 class="card-label" id="h-cubo">Hielo en cubo</h2><span class="card-label">${sizesText('cubo')}</span></div>
+<span class="card-big">Cubo</span>
 <p class="card-copy">El hielo de siempre, para el asado o el cumpleaños.</p>
-<div class="qty-row"><span class="qty-label">Bolsas</span>${stepper('cubo', c.cubo, PRODUCTS.cubo.max, 'una bolsa de cubo')}</div>
+${sizeRows('cubo', 'de cubo')}
 </section>
 
 <section class="card card-dark" aria-labelledby="h-roca">
 <div class="card-row"><h2 class="card-label" id="h-roca">Tres Cubos Roca</h2><span class="card-label">Gourmet</span></div>
-<div class="card-row end"><span class="card-big">Roca</span><div><div class="card-price">${fmt(PRODUCTS.roca.price)}</div><div class="card-sub">Bolsa 1,5 kg</div></div></div>
+<span class="card-big">Roca</span>
 <p class="card-copy">Para whisky y coctelería. Más duro. Se derrite lento. No agua el trago.</p>
-<div class="qty-row"><span class="qty-label">Bolsas</span>${stepper('roca', c.roca, PRODUCTS.roca.max, 'una bolsa Roca')}</div>
+${sizeRows('roca', 'Roca')}
 </section>
 </div>
 
@@ -174,13 +194,13 @@ function screenProductos() {
 
 <div class="pair">
 <section class="card card-light" aria-labelledby="h-p20">
-<div class="card-row"><div><h2 class="pack-name" id="h-p20">${p20.title}</h2><p class="pack-contents">${p20.cubo} cubo + ${p20.roca} Roca</p></div><span class="pack-price">${fmt(p20.price)}</span></div>
+<div class="card-row"><div><h2 class="pack-name" id="h-p20">${p20.title}</h2><p class="pack-contents">${p20.detail}</p></div><span class="pack-price">${fmt(p20.price)}</span></div>
 <p class="card-copy">Despacho incluido en Valle Grande. En Lampa, Colina y Chicureo se suman ${fmt(DELIVERY.pack20Fee)}.</p>
 <div class="qty-row"><span class="qty-label">Packs</span>${stepper('pack20', c.pack20, p20.max, 'un Pack 20 personas')}</div>
 </section>
 
 <section class="card card-light" aria-labelledby="h-p40">
-<div class="card-row"><div><h2 class="pack-name" id="h-p40">${p40.title}</h2><p class="pack-contents">${p40.cubo} cubo + ${p40.roca} Roca</p></div><span class="pack-price">${fmt(p40.price)}</span></div>
+<div class="card-row"><div><h2 class="pack-name" id="h-p40">${p40.title}</h2><p class="pack-contents">${p40.detail}</p></div><span class="pack-price">${fmt(p40.price)}</span></div>
 <p class="card-copy">Despacho incluido en todas las zonas. Hacemos hasta ${p40.max} al día, así que resérvalo con tiempo.</p>
 <div class="qty-row"><span class="qty-label">Packs</span>${stepper('pack40', c.pack40, p40.max, 'un Pack 40 personas')}</div>
 </section>
@@ -190,6 +210,24 @@ function screenProductos() {
 </div>`;
 }
 
+/** "6 bolsas de cubo de 2 kg, 1 de 1 kg y 3 Roca de 2 kg" */
+function bagsText(cart) {
+  const parts = [];
+  for (const type of ['cubo', 'roca']) {
+    let first = true;
+    for (const id of sizesOf(type).reverse()) {
+      const n = cart[id];
+      if (!n) continue;
+      const kg = fmtKg(PRODUCTS[id].kg) + ' kg';
+      if (type === 'cubo') parts.push(first ? `${n} ${n === 1 ? 'bolsa' : 'bolsas'} de cubo de ${kg}` : `${n} de ${kg}`);
+      else parts.push(first ? `${n} Roca de ${kg}` : `${n} de ${kg}`);
+      first = false;
+    }
+  }
+  if (!parts.length) return 'Ninguna bolsa';
+  return parts.join(', ').replace(/, ([^,]*)$/, ' y $1');
+}
+
 function calcResult() {
   const rec = recommend(state.guests, state.rate, state.zone);
   const zone = zoneOf(state.zone);
@@ -197,7 +235,7 @@ function calcResult() {
 <div><p class="eyebrow">Necesitas unos</p><p class="result-kg">${fmtKg(rec.target)} kg</p></div>
 <p class="result-range">Para ${rec.g} ${rec.g === 1 ? 'persona' : 'personas'}: entre ${fmtKg(rec.rangeMin)} y ${fmtKg(rec.rangeMax)} kg.</p>
 </div>
-<p style="margin:0;font-size:14px">${rec.cubo} ${rec.cubo === 1 ? 'bolsa' : 'bolsas'} de cubo + ${rec.roca} Roca (${fmtKg(rec.bagsKg)} kg)</p>
+<p style="margin:0;font-size:14px">${bagsText(rec.loose)} (${fmtKg(rec.bagsKg)} kg)</p>
 <div class="rule"></div>
 <p class="eyebrow">Lo más conveniente</p>
 ${lineRows(lines(rec.cart))}
@@ -230,7 +268,7 @@ ${RATES.map((r) => opt('rate', r.id, state.rate === r.id, `<span class="opt-main
 <button type="button" class="btn btn-ice" style="min-height:52px;font-size:16px;margin-top:2px" data-action="apply">Armar este pedido</button>
 </section>
 </div>
-<p class="mono-note">1 bolsa Roca cada ${PEOPLE_PER_ROCA} personas, para el whisky y los tragos · Pack 40: máximo ${PACKS.pack40.max} al día</p>
+<p class="mono-note">1 bolsa Roca de ${fmtKg(PRODUCTS.roca.kg)} kg cada ${PEOPLE_PER_ROCA} personas, para el whisky y los tragos · Pack 40: máximo ${PACKS.pack40.max} al día</p>
 </div>`;
 }
 
@@ -238,7 +276,7 @@ function deliveryNote(p) {
   if (p.kind === 'incluido') return 'Despacho de tu pedido: incluido.';
   if (p.kind === 'gratis') return 'Despacho de tu pedido: gratis.';
   if (p.kind === 'pack20') return `El Pack 20 fuera de Valle Grande suma ${fmt(DELIVERY.pack20Fee)} de despacho.`;
-  if (p.kind === 'cobrado') return `Despacho de tu pedido: ${fmt(p.delivery)}. Con ${p.missing} ${p.missing === 1 ? 'bolsa más' : 'bolsas más'}, es gratis.`;
+  if (p.kind === 'cobrado') return `Despacho de tu pedido: ${fmt(p.delivery)}. Con ${fmtKg(p.missing)} kg más, es gratis.`;
   return `Si pides menos del mínimo, el despacho cuesta ${fmt(DELIVERY.fee.vg)} en Valle Grande y ${fmt(DELIVERY.fee.other)} en Lampa, Colina y Chicureo.`;
 }
 
@@ -280,7 +318,7 @@ ${summary}
 <fieldset>
 <legend class="field-label">¿A qué comuna?</legend>
 <div class="grid grid-2">
-${ZONES.map((z) => opt('zone', z.id, state.zone === z.id, `<span class="opt-main">${z.name}</span><span class="opt-sub">${z.rule}</span>`, 'opt-zone')).join('')}
+${ZONES.map((z) => opt('zone', z.id, state.zone === z.id, `<span class="opt-main">${z.name}</span><span class="opt-sub">${zoneRule(z.id)}</span>`, 'opt-zone')).join('')}
 </div>
 <p class="help" id="delivery-note">${deliveryNote(p)}</p>
 </fieldset>
@@ -440,6 +478,7 @@ const SCREENS = { inicio: screenInicio, productos: screenProductos, calculadora:
 
 /** Si el día o la hora elegidos ya pasaron, se limpian para que no queden marcados. */
 function normalizeDelivery() {
+  for (const id of BAGS) if (!PRODUCTS[id].on && state.cart[id]) state.cart = { ...state.cart, [id]: 0 };
   if (!state.dayId) return;
   const day = currentDay();
   if (!day || roomOn(day.id, live.ocupado).full) { state.dayId = ''; state.slotId = ''; return; }

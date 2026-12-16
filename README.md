@@ -10,6 +10,9 @@ Desde diciembre de 2026 la web se conecta a la planilla de Google **"Tres Cubos 
 - Toma de la hoja **Precios** los precios, packs, despacho, tope diario y reglas de la calculadora,
   y de la hoja **Feriados** los feriados. Si cambias un precio en la planilla, la web lo muestra en
   un minuto o menos, sin tocar el código.
+- Vende bolsas de 1 y 2 kg de cada hielo. Las de 1 kg se muestran solo si la hoja **Precios** trae
+  su precio (`precio_cubo1`, `precio_roca1`), y el despacho gratis se cuenta en kilos
+  (`gratis_desde_vg_kg`, `gratis_desde_otras_kg`).
 - Sabe cuántos kilos hay pedidos cada día. Un día sin hielo aparece como **Lleno** y no se puede
   elegir; si el pedido no cabe entero, la web avisa cuántas bolsas quedan y no deja enviarlo.
 - Cada pedido enviado desde la web queda anotado solo en la hoja **Pedidos** como "por confirmar",
@@ -31,10 +34,10 @@ Todo está en **un solo archivo: `src/config.js`**. Ábrelo con cualquier editor
 | Quieres cambiar… | Busca en `src/config.js` |
 |---|---|
 | El número de WhatsApp | `WHATSAPP` (código país + número, sin + ni espacios) |
-| Precio de la bolsa de cubo o Roca | `PRODUCTS` → `price` |
+| Precio de las bolsas de cubo o Roca (`cubo`/`roca` = 2 kg, `cubo1`/`roca1` = 1 kg) | `PRODUCTS` → `price` |
 | Precio o contenido de los packs | `PACKS` |
 | Comunas de reparto | `ZONES` |
-| Costo del despacho y mínimos para despacho gratis | `DELIVERY` |
+| Costo del despacho y kilos desde los que es gratis | `DELIVERY` (`freeMinKg`) |
 | Kilos por persona de la calculadora | `RATES` |
 | Bloques de entrega | `SLOTS` |
 | Feriados (revisar cada año en feriados.cl) | `HOLIDAYS` |
@@ -62,7 +65,7 @@ npm test
 ```
 
 Revisa precios, despacho, calculadora, fechas, el mensaje de WhatsApp, el tope diario, la conexión
-con la planilla y el programa de la planilla con una planilla de prueba (42 pruebas).
+con la planilla y el programa de la planilla con una planilla de prueba (50 pruebas).
 
 ```bash
 node scripts/smoke.mjs

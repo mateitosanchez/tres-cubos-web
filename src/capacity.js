@@ -1,35 +1,34 @@
 // Tope diario de producción: cuánto hielo queda para un día y si un pedido cabe.
-import { PRODUCTS, PACKS, CAPACITY } from './config.js';
+// Se cuenta en kilos, porque cada hielo viene en bolsas de 1 y 2 kg.
+import { PRODUCTS, CAPACITY } from './config.js';
+import { kgOf, fmtKg } from './pricing.js';
 
 const EPS = 1e-9;
 
-/** Bolsas de cubo y de Roca de un carrito, contando las que vienen en los packs. */
-export function bagsOf(cart) {
-  const { pack40 = 0, pack20 = 0, cubo = 0, roca = 0 } = cart;
-  return {
-    cubo: cubo + pack40 * PACKS.pack40.cubo + pack20 * PACKS.pack20.cubo,
-    roca: roca + pack40 * PACKS.pack40.roca + pack20 * PACKS.pack20.roca,
-  };
+/** Bolsa más chica que se vende de un hielo (para saber si un día quedó lleno). */
+function smallest(type) {
+  const kgs = Object.values(PRODUCTS).filter((p) => p.type === type && p.on).map((p) => p.kg);
+  return kgs.length ? Math.min(...kgs) : Infinity;
 }
 
-/** Bolsas que todavía se pueden prometer ese día. */
+/** Kilos que todavía se pueden prometer ese día. */
 export function roomOn(dayId, ocupado = {}) {
   const used = ocupado[dayId] || { cuboKg: 0, rocaKg: 0 };
-  const cubo = Math.max(0, Math.floor((CAPACITY.cuboKg - used.cuboKg + EPS) / PRODUCTS.cubo.kg));
-  const roca = Math.max(0, Math.floor((CAPACITY.rocaKg - used.rocaKg + EPS) / PRODUCTS.roca.kg));
-  return { cubo, roca, full: cubo === 0 && roca === 0 };
+  const cubo = Math.max(0, CAPACITY.cuboKg - used.cuboKg);
+  const roca = Math.max(0, CAPACITY.rocaKg - used.rocaKg);
+  const full = cubo + EPS < smallest('cubo') && roca + EPS < smallest('roca');
+  return { cubo, roca, full };
 }
 
 /** ¿Cabe el carrito ese día? */
 export function fitsOn(cart, dayId, ocupado = {}) {
-  const need = bagsOf(cart);
+  const need = kgOf(cart);
   const room = roomOn(dayId, ocupado);
-  return { ok: need.cubo <= room.cubo && need.roca <= room.roca, need, room };
+  return { ok: need.cubo <= room.cubo + EPS && need.roca <= room.roca + EPS, need, room };
 }
 
-/** "8 bolsas de cubo y 2 Roca" · "ninguna bolsa de cubo y 3 Roca" */
+/** "8 kg de cubo y 2 kg de Roca" · "nada de cubo y 3 kg de Roca" */
 export function roomText(room) {
-  const cubo = room.cubo === 0 ? 'ninguna bolsa de cubo' : room.cubo + (room.cubo === 1 ? ' bolsa' : ' bolsas') + ' de cubo';
-  const roca = room.roca === 0 ? 'ninguna Roca' : room.roca + ' Roca';
-  return cubo + ' y ' + roca;
+  const part = (kg, name) => (kg + EPS < 1 ? 'nada de ' + name : fmtKg(Math.floor(kg + EPS)) + ' kg de ' + name);
+  return part(room.cubo, 'cubo') + ' y ' + part(room.roca, 'Roca');
 }
