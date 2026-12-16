@@ -1,7 +1,7 @@
 import { WHATSAPP, PRODUCTS, PACKS, ZONES, RATES, SLOTS, DELIVERY, PEOPLE_PER_ROCA, API_URL, CAPACITY } from './config.js';
 import { fmt, fmtKg, price, lines, deliveryText, emptyCart, zoneRule, BAGS } from './pricing.js';
 import { recommend, clampGuests, MAX_GUESTS, overCapacity } from './calculator.js?v=8';
-import { upcomingDays } from './dates.js';
+import { upcomingDays, SAME_DAY_CUTOFF_HOUR } from './dates.js?v=9';
 import { buildMessage, waLink, missingFields, bigEventMessage } from './message.js?v=8';
 import { live, applyStored, loadRemote, sendOrder, newOrderId } from './remote.js';
 import { roomOn, fitsOn, roomText } from './capacity.js';
@@ -178,7 +178,49 @@ ${step(3, 'Envíalo por WhatsApp', 'Se abre WhatsApp con tu pedido ya escrito. T
 </div>
 </div>
 </section>
+${bizSection()}
+${faqSection()}
 </div>`;
+}
+
+const cutoffText = () => pad2(SAME_DAY_CUTOFF_HOUR) + ':00';
+function pad2(n) { return String(n).padStart(2, '0'); }
+const zonesText = () => ZONES.map((z) => z.name).join(', ').replace(/, ([^,]*)$/, ' y $1');
+
+/** Botillerías, minimarkets y bares: sin precios, se conversa por WhatsApp. */
+function bizSection() {
+  const msg = 'Hola Tres Cubos, tengo un negocio y me interesa un pedido fijo de hielo cada semana.\n\n'
+    + 'Negocio: [nombre]\nComuna: [comuna]\nBolsas por semana: [cantidad]';
+  return `<section class="biz" aria-labelledby="h-biz">
+<div class="wrap biz-in">
+<div class="biz-text">
+<p class="biz-eyebrow">Botillerías, minimarkets y bares</p>
+<h2 class="biz-title" id="h-biz">¿Vendes hielo en tu negocio?</h2>
+<p class="biz-copy">Te llevamos un pedido fijo el mismo día cada semana, desde 10 bolsas, y si se te acaba el fin de semana te reponemos. Escríbenos y te contamos cómo trabajamos con negocios.</p>
+</div>
+<a class="btn btn-ice biz-btn" href="${waLink(msg)}" target="_blank" rel="noopener">${I.wa}Hablemos por WhatsApp</a>
+</div>
+</section>`;
+}
+
+/** Preguntas frecuentes. */
+function faqSection() {
+  const q = (title, body) => `<details class="faq-item"><summary>${title}</summary><div class="faq-body">${body}</div></details>`;
+  const fee = DELIVERY.fee; const free = DELIVERY.freeMinKg;
+  return `<section class="faq" aria-labelledby="h-faq">
+<div class="wrap">
+<h2 class="show-title" id="h-faq">Preguntas frecuentes</h2>
+<div class="faq-list">
+${q(`¿Hasta qué hora puedo pedir para hoy?`, `<p>Hasta las ${cutoffText()}. Después de esa hora, puedes pedir para el próximo día de reparto.</p>`)}
+${q('¿Qué días reparten?', '<p>Viernes, sábado, domingo y feriados, entre 11:00 y 20:00. Tú eliges el bloque horario y la hora exacta la confirmamos por WhatsApp.</p>')}
+${q('¿Dónde reparten y cuánto cuesta el despacho?', `<p>Repartimos en ${zonesText()}. El despacho es gratis desde ${fmtKg(free.vg)} kg en Valle Grande y desde ${fmtKg(free.other)} kg en las otras comunas. Si pides menos, cuesta ${fmt(fee.vg)} en Valle Grande y ${fmt(fee.other)} en las demás.</p>`)}
+${q('¿Cómo pago?', '<p>Por transferencia. Los datos para transferir te los mandamos por WhatsApp.</p>')}
+${q('¿Cuánto hielo necesito para mi evento?', `<p>Entre ${fmtKg(Math.min(...RATES.map((r) => r.kgPerPerson)))} y ${fmtKg(Math.max(...RATES.map((r) => r.kgPerPerson)))} kg por persona, según el calor. La calculadora te dice cuánto y arma el pedido más conveniente.</p><button type="button" class="faq-link" data-action="go" data-id="calculadora">Calcular mi hielo ${I.arrow}</button>`)}
+${q('¿Qué diferencia hay entre el cubo y la Roca?', '<p>El cubo es el hielo de siempre, para el asado o el cumpleaños. La Roca es más dura y se derrite lento, así que no agua el whisky ni los tragos.</p>')}
+${q('¿Y si el hielo llega pegado o aguado?', '<p>Te lo cambiamos. Avísanos por WhatsApp.</p>')}
+</div>
+</div>
+</section>`;
 }
 
 function screenProductos() {
@@ -363,6 +405,7 @@ ${ds.map((d) => {
   }).join('')}
 </div>
 ${fitNote(day)}
+<p class="mono-note" style="margin-top:8px">Para el mismo día, pide antes de las ${cutoffText()}</p>
 </fieldset>
 
 <fieldset>

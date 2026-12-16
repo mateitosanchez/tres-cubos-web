@@ -14,13 +14,16 @@ test('martes 15 dic: vie, sáb, dom y Navidad', () => {
   assert.equal(d[3].full, 'Viernes 25 de diciembre (Navidad)');
   assert.deepEqual(d[0].slotIds, ['s1', 's2', 's3']);
 });
-test('sábado 15:30: hoy solo con el último bloque', () => {
-  const d = upcomingDays(at(2026, 12, 19, 15, 30));
-  assert.equal(d[0].id, '2026-12-19'); assert.deepEqual(d[0].slotIds, ['s3']);
-  assert.deepEqual(d.slice(1).map((x) => x.id), ['2026-12-20', '2026-12-25', '2026-12-26']);
+test('sábado 11:30: hoy todavía, con los bloques que no han empezado', () => {
+  const d = upcomingDays(at(2026, 12, 19, 11, 30));
+  assert.equal(d[0].id, '2026-12-19'); assert.deepEqual(d[0].slotIds, ['s2', 's3']);
 });
-test('sábado 18:30: hoy ya no aparece', () => {
-  assert.equal(upcomingDays(at(2026, 12, 19, 18, 30))[0].id, '2026-12-20');
+test('sábado 12:00: para hoy ya no se puede pedir', () => {
+  const d = upcomingDays(at(2026, 12, 19, 12, 0));
+  assert.deepEqual(d.map((x) => x.id), ['2026-12-20', '2026-12-25', '2026-12-26', '2026-12-27']);
+});
+test('sábado 15:30: hoy no aparece', () => {
+  assert.equal(upcomingDays(at(2026, 12, 19, 15, 30))[0].id, '2026-12-20');
 });
 test('a la hora exacta de inicio el bloque ya no se ofrece', () => {
   assert.deepEqual(upcomingDays(at(2026, 12, 19, 11, 0))[0].slotIds, ['s2', 's3']);
