@@ -36,6 +36,8 @@ button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
 .on-light :focus-visible { outline-color: var(--ink); }
+/* Barras oscuras: el foco va en celeste para que se vea */
+.on-light :is(.top, .cartbar) :focus-visible { outline-color: var(--ice); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .noscript { color: var(--white); text-align: center; padding: 24px; }
 
@@ -385,7 +387,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   .show-go { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
   .show-go svg { transition: transform 180ms ease; }
   .show-card:hover .show-go svg { transform: translateX(3px); }
-  .show-roca :focus-visible, .show-roca:focus-visible { outline-color: var(--ice); }
+  .home-more :focus-visible { outline-color: var(--ink); }
 
   /* Pie de página */
   .site-foot { background: var(--ink); color: var(--white); padding: 48px 0 56px; }
