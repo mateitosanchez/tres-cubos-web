@@ -60,7 +60,7 @@ Es una página estática: no necesita servidor ni base de datos.
 Cuando cambies `styles.css` o `src/app.js`, sube el número `?v=` en las dos líneas de `index.html`
 (por ejemplo, de `?v=2` a `?v=3`). Así los navegadores cargan la versión nueva y no una guardada.
 
-La web está publicada con GitHub Pages en **https://mateitosanchez.github.io/tres-cubos-web/**.
+La web está publicada con GitHub Pages en **https://trescubos.github.io/**.
 Cada cambio que se sube a la rama `main` se publica solo en uno o dos minutos.
 
 Si algún día se cambia la dirección (por ejemplo, a un dominio propio como `trescubos.cl`),
