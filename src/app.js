@@ -60,8 +60,8 @@ const I = {
 function logo(size, stroke, label, drop = false) {
   const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
   return `<svg class="${size > 60 ? 'hero-logo' : ''}${drop ? ' drop' : ''}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11y}>
-<path d="M14 12 L18.4 52.6 Q18.8 56 22.2 56 L41.8 56 Q45.2 56 45.6 52.6 L50 12" fill="none" stroke="#FFFFFF" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M16.3 30 L47.7 30" stroke="#FFFFFF" stroke-width="${stroke * 0.78}" stroke-linecap="round"/>
+<path d="M14 12 L18.4 52.6 Q18.8 56 22.2 56 L41.8 56 Q45.2 56 45.6 52.6 L50 12" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.3 30 L47.7 30" stroke="currentColor" stroke-width="${stroke * 0.78}" stroke-linecap="round"/>
 <g class="cube cube-a"><g transform="rotate(-14 24 29.5)"><rect x="18.5" y="24" width="11" height="11" rx="2" fill="#6FD0F2"/><rect x="20.3" y="25.8" width="2.7" height="2.7" rx="0.6" fill="#FFFFFF"/></g></g>
 <g class="cube cube-b"><g transform="rotate(12 39.5 28.5)"><rect x="34" y="23" width="11" height="11" rx="2" fill="#6FD0F2"/><rect x="35.8" y="24.8" width="2.7" height="2.7" rx="0.6" fill="#FFFFFF"/></g></g>
 <g class="cube cube-c"><rect x="26" y="40" width="12" height="12" rx="2" fill="#6FD0F2"/><rect x="27.9" y="41.9" width="2.9" height="2.9" rx="0.6" fill="#FFFFFF"/></g>
@@ -111,7 +111,7 @@ function screenInicio() {
   return `<div class="hero">
 <div class="hero-in">
 <div class="hero-art">
-<figure class="hero-photo"><img src="img/hielo-vaso.jpg" alt="Vaso con tres cubos de hielo" width="720" height="575" fetchpriority="high"></figure>
+${bags()}
 <p class="hero-tag">Hielo de familia, hecho en Valle Grande</p>
 </div>
 <div class="hero-text">
@@ -119,8 +119,8 @@ function screenInicio() {
 <p class="hero-days">viernes, sábado, domingo y feriados</p>
 <p class="hero-copy">Te lo llevamos a la casa a la hora que acordemos. Repartimos en Valle Grande, Lampa, Colina y Chicureo.</p>
 <div class="hero-actions">
-<a class="btn btn-ice" href="${wa}" target="_blank" rel="noopener">${I.wa}Pedir por WhatsApp</a>
-<button type="button" class="btn btn-ghost-light" data-action="go" data-id="calculadora">¿Cuánto hielo necesito?</button>
+<a class="btn btn-ink" href="${wa}" target="_blank" rel="noopener">${I.wa}Pedir por WhatsApp</a>
+<button type="button" class="btn btn-white" data-action="go" data-id="calculadora">¿Cuánto hielo necesito?</button>
 </div>
 <p class="hero-promise">Si llega pegado o aguado, te lo cambiamos</p>
 </div>
@@ -131,28 +131,18 @@ ${homeMore()}`;
 
 /** Debajo de la portada: vitrina de productos, cómo pedir, negocios y preguntas. */
 function homeMore() {
-  const packFrom = Math.min(...Object.values(PACKS).map((k) => k.price));
   const step = (n, title, text) => `<li class="how-step"><span class="how-num" aria-hidden="true">${n}</span><div><h3>${title}</h3><p>${text}</p></div></li>`;
   return `<div class="home-more">
 <section class="showcase" aria-labelledby="h-show">
-<div class="wrap">
-<h2 class="show-title" id="h-show">Elige tu hielo</h2>
-<div class="show-grid">
-<button type="button" class="show-card show-cubo" data-action="go" data-id="productos">
-<span class="show-big">Cubo</span>
-<span class="show-copy">El hielo de siempre, para el asado o el cumpleaños. ${sizesText('cubo')}.</span>
-<span class="show-foot"><span class="show-price">Desde ${fmt(fromPrice('cubo'))}</span><span class="show-go">Ver ${I.arrow}</span></span>
-</button>
-<button type="button" class="show-card show-roca" data-action="go" data-id="productos">
-<span class="show-big">Roca</span>
-<span class="show-copy">Tres Cubos Roca, para whisky y coctelería. Más duro, se derrite lento y no agua el trago. ${sizesText('roca')}.</span>
-<span class="show-foot"><span class="show-price">Desde ${fmt(fromPrice('roca'))}</span><span class="show-go">Ver ${I.arrow}</span></span>
-</button>
-<button type="button" class="show-card show-packs" data-action="go" data-id="productos">
-<span class="show-big">Packs</span>
-<span class="show-copy">Pack 20 y Pack 40: cubo y Roca listos para tu asado, con despacho incluido en Valle Grande.</span>
-<span class="show-foot"><span class="show-price">Desde ${fmt(packFrom)}</span><span class="show-go">Ver ${I.arrow}</span></span>
-</button>
+<div class="wrap show-in">
+<div class="show-text">
+<h2 class="show-title" id="h-show">Lo que hay</h2>
+<p class="show-copy">El cubo es el hielo de siempre, para el asado o el cumpleaños. La Roca es más dura y no agua el whisky. Despacho gratis desde ${fmtKg(DELIVERY.freeMinKg.vg)} kg en Valle Grande y desde ${fmtKg(DELIVERY.freeMinKg.other)} kg en las otras comunas.</p>
+</div>
+<div class="ficha">
+<p class="ficha-head">Información de la bolsa</p>
+${fichaRows()}
+<p class="ficha-foot">Hecho en nuestra fábrica de Valle Grande. Mantener en el congelador.</p>
 </div>
 </div>
 </section>
@@ -165,14 +155,49 @@ ${step(2, 'Dinos cuándo y dónde', 'Comuna, día y bloque horario. Repartimos v
 ${step(3, 'Envíalo por WhatsApp', 'Se abre WhatsApp con tu pedido ya escrito. Te respondemos para confirmar, todos los días de 11:00 a 20:00.')}
 </ol>
 <div class="how-actions">
-<button type="button" class="btn btn-ink" data-action="go" data-id="calculadora">Calcular mi hielo${I.arrow}</button>
-<button type="button" class="btn btn-ghost" data-action="go" data-id="productos">Ver productos</button>
+<button type="button" class="btn btn-ice" data-action="go" data-id="calculadora">Calcular mi hielo${I.arrow}</button>
+<button type="button" class="btn btn-ghost-light" data-action="go" data-id="productos">Ver productos</button>
 </div>
 </div>
 </section>
 ${bizSection()}
 ${faqSection()}
 </div>`;
+}
+
+/** Filas de la tabla de precios: cada bolsa que se vende y los packs. */
+function fichaRows() {
+  const bag = (type, name, extra) => sizesOf(type).map((id) => [name, `bolsa ${fmtKg(PRODUCTS[id].kg)} kg${extra}`, PRODUCTS[id].price]);
+  const rows = [...bag('cubo', 'Cubo', ''), ...bag('roca', 'Roca', ' · para whisky'),
+    ...[PACKS.pack20, PACKS.pack40].map((k) => [k.title, k.detail, k.price])];
+  return rows.map(([name, note, pr]) => `<button type="button" class="ficha-row" data-action="go" data-id="productos"><span class="ficha-what"><span class="ficha-name">${esc(name)}</span> <span class="ficha-note">${esc(note)}</span></span><span class="ficha-price">${fmt(pr)}</span></button>`).join('');
+}
+
+/** Dibujo de la portada: una bolsa de cubo y una de Roca. */
+function bags() {
+  const cubes = (list) => list.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>`).join('');
+  return `<svg class="hero-bags" viewBox="0 0 520 470" role="img" aria-label="Una bolsa de hielo en cubo y una de hielo Roca, de 2 kg">
+<ellipse cx="270" cy="448" rx="220" ry="16" fill="#11151B" opacity="0.16"/>
+<g transform="rotate(7 360 260)">
+<path d="M330 40 Q360 70 390 40 L400 62 Q362 88 322 62 Z" fill="#E9F7FC" stroke="#11151B" stroke-width="3"/>
+<path d="M300 78 Q362 60 424 78 L452 400 Q362 430 272 400 Z" fill="#F4FBFE" stroke="#11151B" stroke-width="3"/>
+<g fill="#CFEFFA" stroke="#9BD9EE" stroke-width="2">${cubes([[300, 300, 44, 44], [350, 318, 46, 46], [400, 300, 36, 40], [318, 350, 44, 40]])}</g>
+<rect x="296" y="140" width="132" height="132" fill="#11151B"/>
+<text x="362" y="190" text-anchor="middle" fill="#6FD0F2" font-family="'Big Shoulders Display', sans-serif" font-weight="900" font-size="46">ROCA</text>
+<text x="362" y="222" text-anchor="middle" fill="#FFFFFF" font-family="Archivo, sans-serif" font-weight="600" font-size="15">para whisky</text>
+<text x="362" y="256" text-anchor="middle" fill="#FFFFFF" font-family="'Big Shoulders Display', sans-serif" font-weight="900" font-size="26">2 KG</text>
+</g>
+<g transform="rotate(-6 170 260)">
+<path d="M140 34 Q170 64 200 34 L210 56 Q172 82 132 56 Z" fill="#E9F7FC" stroke="#11151B" stroke-width="3"/>
+<path d="M104 72 Q172 52 240 72 L272 410 Q172 442 72 410 Z" fill="#F4FBFE" stroke="#11151B" stroke-width="3"/>
+<g fill="#CFEFFA" stroke="#9BD9EE" stroke-width="2">${cubes([[96, 310, 40, 40], [140, 326, 40, 40], [186, 306, 40, 40], [226, 330, 34, 38], [112, 360, 40, 40], [160, 370, 40, 34]])}</g>
+<rect x="102" y="126" width="140" height="150" fill="#6FD0F2" stroke="#11151B" stroke-width="3"/>
+<g transform="translate(150 136) scale(0.7)"><path d="M14 12 L18.4 52.6 Q18.8 56 22.2 56 L41.8 56 Q45.2 56 45.6 52.6 L50 12" fill="none" stroke="#11151B" stroke-width="4" stroke-linecap="round"/><rect x="18.5" y="24" width="11" height="11" rx="2" fill="#FFFFFF" transform="rotate(-14 24 29.5)"/><rect x="34" y="23" width="11" height="11" rx="2" fill="#FFFFFF" transform="rotate(12 39.5 28.5)"/><rect x="26" y="40" width="12" height="12" rx="2" fill="#FFFFFF"/></g>
+<text x="172" y="208" text-anchor="middle" fill="#11151B" font-family="Montserrat, sans-serif" font-size="18">Tres Cubos</text>
+<text x="172" y="240" text-anchor="middle" fill="#11151B" font-family="'Big Shoulders Display', sans-serif" font-weight="900" font-size="30">CUBO</text>
+<text x="172" y="266" text-anchor="middle" fill="#11151B" font-family="'Big Shoulders Display', sans-serif" font-weight="900" font-size="22">2 KG</text>
+</g>
+</svg>`;
 }
 
 const cutoffText = () => pad2(SAME_DAY_CUTOFF_HOUR) + ':00';
@@ -189,7 +214,7 @@ function bizSection() {
 <h2 class="biz-title" id="h-biz">¿Vendes hielo en tu negocio?</h2>
 <p class="biz-copy">Para botillerías, minimarkets y bares: te llevamos un pedido fijo el mismo día cada semana, desde 10 bolsas, y si se te acaba el fin de semana te reponemos. Escríbenos y te contamos cómo trabajamos con negocios.</p>
 </div>
-<a class="btn btn-ice biz-btn" href="${waLink(msg)}" target="_blank" rel="noopener">${I.wa}Hablemos por WhatsApp</a>
+<a class="btn btn-ink biz-btn" href="${waLink(msg)}" target="_blank" rel="noopener">${I.wa}Hablemos por WhatsApp</a>
 </div>
 </section>`;
 }
@@ -530,7 +555,7 @@ function header() {
 <button type="button" class="brand" data-action="go" data-id="inicio" aria-label="Tres Cubos, ir al inicio">${logo(30, 3.6)}<span class="brand-name">Tres Cubos</span></button>
 <nav class="top-nav" aria-label="Secciones">${n('inicio', 'Inicio')}${n('productos', 'Productos')}${n('calculadora', 'Calcular')}${n('reparto', 'Reparto')}</nav>
 <span class="top-days">Vie · Sáb · Dom · Feriados</span>
-<a class="btn btn-ice top-cta" href="${waLink('Hola Tres Cubos, quiero pedir hielo.')}" target="_blank" rel="noopener">${I.wa}Pedir por WhatsApp</a>
+<a class="btn btn-ink top-cta" href="${waLink('Hola Tres Cubos, quiero pedir hielo.')}" target="_blank" rel="noopener">${I.wa}Pedir por WhatsApp</a>
 </div></header>`;
 }
 
