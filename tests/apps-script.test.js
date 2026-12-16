@@ -45,9 +45,27 @@ const TITULOS = ['ID', 'Recibido', 'Origen', 'Estado', 'Fecha entrega', 'Día', 
   'Comuna', 'Dirección', 'Pack 20', 'Pack 40', 'Bolsas cubo', 'Bolsas Roca', 'Kilos cubo', 'Kilos Roca',
   'Kilos total', 'Subtotal $', 'Despacho $', 'Ajuste $', 'Total $', 'Pagado', 'Medio de pago', 'Notas'];
 const C = Object.fromEntries(TITULOS.map((t, i) => [t, i]));
+// Planilla nueva (16-dic): bolsas de 1 y 2 kg y despacho gratis en kilos.
+const TITULOS_NUEVOS = [...TITULOS.slice(0, 13), 'Bolsas cubo 2 kg', 'Bolsas Roca 2 kg', 'Bolsas cubo 1 kg', 'Bolsas Roca 1 kg',
+  ...TITULOS.slice(15)];
+const N = Object.fromEntries(TITULOS_NUEVOS.map((t, i) => [t, i]));
+const PRECIOS_NUEVOS = [
+  ['Precios y reglas'], [''], [''], ['Qué es', 'Valor', 'Código (no tocar)'],
+  ['', 1990, 'precio_cubo'], ['', 2, 'kg_cubo'], ['', 2050, 'precio_roca'], ['', 2, 'kg_roca'],
+  ['', 60, 'max_cubo_pedido'], ['', 30, 'max_roca_pedido'],
+  ['', 1050, 'precio_cubo1'], ['', 1, 'kg_cubo1'], ['', 60, 'max_cubo1_pedido'],
+  ['', 1200, 'precio_roca1'], ['', 1, 'kg_roca1'], ['', 30, 'max_roca1_pedido'],
+  ['', 8, 'pack20_cubo'], ['', 1, 'pack20_roca'], ['', 16200, 'pack20_precio'], ['', 6, 'pack20_max'],
+  ['', 1500, 'pack20_despacho_fuera'], ['', 12, 'pack40_cubo'], ['', 3, 'pack40_roca'], ['', 27000, 'pack40_precio'],
+  ['', 3, 'pack40_max'], ['', 2500, 'despacho_vg'], ['', 3000, 'despacho_otras'], ['', 5, 'gratis_desde_vg'],
+  ['', 8, 'gratis_desde_otras'], ['', 10, 'gratis_desde_vg_kg'], ['', 16, 'gratis_desde_otras_kg'],
+  ['', 80, 'cap_cubo_kg'], ['', 20, 'cap_roca_kg'], ['', 15, 'personas_por_roca'],
+];
 
-function planilla(pedidos = []) {
-  const precios = [
+function planilla(pedidos = [], { nueva = false } = {}) {
+  const titulos = nueva ? TITULOS_NUEVOS : TITULOS;
+  const col = nueva ? N : C;
+  const precios = nueva ? PRECIOS_NUEVOS.map((f) => f.slice()) : [
     ['Precios y reglas'], [''], [''], ['Qué es', 'Valor', 'Código (no tocar)'],
     ['Cubo', 1990, 'precio_cubo'], ['kg', 2, 'kg_cubo'], ['Roca', 2990, 'precio_roca'], ['kg', 1.5, 'kg_roca'],
     ['', 60, 'max_cubo_pedido'], ['', 30, 'max_roca_pedido'],
@@ -58,14 +76,14 @@ function planilla(pedidos = []) {
     ['', 80, 'cap_cubo_kg'], ['', 20, 'cap_roca_kg'], ['', 15, 'personas_por_roca'],
     ['', 'jorge@example.com', 'correo_avisos'],
   ];
-  const filas = [TITULOS.slice()];
+  const filas = [titulos.slice()];
   for (const p of pedidos) {
-    const f = new Array(TITULOS.length).fill('');
-    for (const [k, v] of Object.entries(p)) f[C[k]] = k === 'Fecha entrega' ? dateCell(v) : v;
+    const f = new Array(titulos.length).fill('');
+    for (const [k, v] of Object.entries(p)) f[col[k]] = k === 'Fecha entrega' ? dateCell(v) : v;
     filas.push(f);
   }
   // Filas vacías con fórmulas, como en la planilla real.
-  for (let i = 0; i < 5; i++) { const f = new Array(TITULOS.length).fill(''); f[C['Día']] = ''; filas.push(f); }
+  for (let i = 0; i < 5; i++) { const f = new Array(titulos.length).fill(''); f[col['Día']] = ''; filas.push(f); }
   const sheets = {
     Precios: new Sheet(precios),
     Pedidos: new Sheet(filas),
@@ -168,4 +186,47 @@ test('freno contra muchos pedidos seguidos', () => {
   const { post } = planilla();
   for (let i = 0; i < 30; i++) post(pedido({ id: 'TC-0000-' + String(i).padStart(4, 'A') }));
   assert.equal(post(pedido({ id: 'TC-0000-ZZZZ' })).motivo, 'muchos');
+});
+
+test('planilla nueva: cuenta los kilos de las bolsas de 1 kg', () => {
+  const { get } = planilla([
+    { ID: 'A', Estado: 'confirmado', 'Fecha entrega': viernes, 'Pack 20': 1, 'Bolsas cubo 1 kg': 3 },
+    { ID: 'B', Estado: 'por confirmar', 'Fecha entrega': viernes, 'Bolsas Roca 2 kg': 2, 'Bolsas Roca 1 kg': 1 },
+  ], { nueva: true });
+  const d = get();
+  assert.equal(d.precios.precio_cubo1, 1050);
+  assert.deepEqual(d.ocupado[viernes], { cubo_kg: 19, roca_kg: 7, pedidos: 2 });
+});
+
+test('planilla nueva: anota bolsas de 1 kg y cobra despacho por kilos', () => {
+  const { post, sheets } = planilla([], { nueva: true });
+  // 4 bolsas de 2 kg + 1 de 1 kg = 9 kg: bajo los 10 kg de Valle Grande, paga despacho.
+  const r = post(pedido({ zona: 'vg', carro: { cubo: 4, cubo1: 1 }, total_web: 4 * 1990 + 1050 + 2500 }));
+  assert.deepEqual([r.ok, r.total], [true, 4 * 1990 + 1050 + 2500]);
+  const fila = sheets.Pedidos.rows[1];
+  assert.equal(fila[N['Bolsas cubo 2 kg']], 4);
+  assert.equal(fila[N['Bolsas cubo 1 kg']], 1);
+  assert.equal(fila[N['Bolsas Roca 1 kg']], '');
+  assert.equal(fila[N['Despacho $']], 2500);
+  assert.equal(fila[N.Notas], '');
+  // Con 10 kg el despacho es gratis.
+  const r2 = post(pedido({ id: 'TC-1218-BBBB', zona: 'vg', carro: { cubo: 4, roca1: 2 } }));
+  assert.equal(r2.total, 4 * 1990 + 2 * 1200);
+});
+
+test('planilla nueva: el tope se cuenta en kilos', () => {
+  const { post } = planilla([{ ID: 'A', Estado: 'confirmado', 'Fecha entrega': viernes, 'Bolsas Roca 2 kg': 9, 'Bolsas Roca 1 kg': 1 }],
+    { nueva: true }); // 19 kg de Roca
+  assert.equal(post(pedido({ carro: { roca1: 1 } })).sobreTope, false);
+  assert.equal(post(pedido({ id: 'TC-1218-CCCC', carro: { roca1: 1 } })).sobreTope, true);
+});
+
+test('planilla antigua: una bolsa de 1 kg no se pierde en silencio', () => {
+  const { post, sheets } = planilla();
+  const r = post(pedido({ carro: { cubo: 2, cubo1: 3 } }));
+  assert.equal(r.ok, true);
+  const fila = sheets.Pedidos.rows[1];
+  assert.equal(fila[C['Bolsas cubo']], 2);
+  assert.match(fila[C.Notas], /3 bolsa\(s\) de cubo de 1 kg, que la planilla no tiene/);
+  assert.equal(fila.length, TITULOS.length, 'no escribe fuera de las columnas');
 });

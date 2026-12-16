@@ -9,7 +9,8 @@ const TIMEOUT_MS = 6000;
 export const live = { connected: false, ocupado: {}, loadedAt: 0 };
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
-const kgLabel = (k) => String(k).replace('.', ',') + ' kg c/u';
+const kgText = (k) => String(k).replace('.', ',');
+const kgLabel = (k) => kgText(k) + ' kg c/u';
 
 /**
  * Copia los precios de la planilla sobre los de config.js (solo los que vienen bien).
@@ -20,14 +21,16 @@ export function applyPrices(precios) {
   const set = (obj, key, v, int = false) => {
     if (isNum(v)) obj[key] = int ? Math.round(v) : v;
   };
-  set(PRODUCTS.cubo, 'price', precios.precio_cubo);
-  set(PRODUCTS.cubo, 'kg', precios.kg_cubo);
-  set(PRODUCTS.cubo, 'max', precios.max_cubo_pedido, true);
-  set(PRODUCTS.roca, 'price', precios.precio_roca);
-  set(PRODUCTS.roca, 'kg', precios.kg_roca);
-  set(PRODUCTS.roca, 'max', precios.max_roca_pedido, true);
-  PRODUCTS.cubo.detail = 'Bolsa ' + String(PRODUCTS.cubo.kg).replace('.', ',') + ' kg';
-  PRODUCTS.roca.detail = 'Bolsa ' + String(PRODUCTS.roca.kg).replace('.', ',') + ' kg, para whisky';
+  // Bolsas grandes (cubo, roca) y de 1 kg (cubo1, roca1). Una bolsa de 1 kg sin precio en la
+  // planilla no se vende (así la web no ofrece algo que la planilla todavía no sabe anotar).
+  for (const id of ['cubo', 'cubo1', 'roca', 'roca1']) {
+    const prod = PRODUCTS[id];
+    if (id.endsWith('1')) prod.on = isNum(precios['precio_' + id]) && precios['precio_' + id] > 0;
+    set(prod, 'price', precios['precio_' + id]);
+    if (isNum(precios['kg_' + id]) && precios['kg_' + id] > 0) prod.kg = precios['kg_' + id];
+    set(prod, 'max', precios['max_' + id + '_pedido'], true);
+    prod.detail = 'Bolsa ' + kgText(prod.kg) + ' kg' + (prod.type === 'roca' ? ', para whisky' : '');
+  }
 
   for (const id of ['pack20', 'pack40']) {
     const pack = PACKS[id];
@@ -35,13 +38,16 @@ export function applyPrices(precios) {
     set(pack, 'cubo', precios[id + '_cubo'], true);
     set(pack, 'roca', precios[id + '_roca'], true);
     set(pack, 'max', precios[id + '_max'], true);
-    pack.detail = pack.cubo + ' bolsas de cubo + ' + pack.roca + ' Roca';
+    pack.detail = pack.cubo + ' cubo ' + kgText(PRODUCTS.cubo.kg) + ' kg + ' + pack.roca + ' Roca ' + kgText(PRODUCTS.roca.kg) + ' kg';
   }
 
   set(DELIVERY.fee, 'vg', precios.despacho_vg);
   set(DELIVERY.fee, 'other', precios.despacho_otras);
-  set(DELIVERY.freeMin, 'vg', precios.gratis_desde_vg, true);
-  set(DELIVERY.freeMin, 'other', precios.gratis_desde_otras, true);
+  // Despacho gratis desde ciertos kilos. Planillas antiguas lo daban en bolsas de cubo grandes.
+  const freeKg = (kgCode, bagsCode) => (isNum(precios[kgCode]) ? precios[kgCode]
+    : isNum(precios[bagsCode]) ? precios[bagsCode] * PRODUCTS.cubo.kg : null);
+  set(DELIVERY.freeMinKg, 'vg', freeKg('gratis_desde_vg_kg', 'gratis_desde_vg'));
+  set(DELIVERY.freeMinKg, 'other', freeKg('gratis_desde_otras_kg', 'gratis_desde_otras'));
   set(DELIVERY, 'pack20Fee', precios.pack20_despacho_fuera);
 
   const rates = { fresco: precios.kg_fresco, normal: precios.kg_normal, calor: precios.kg_calor };

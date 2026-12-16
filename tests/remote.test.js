@@ -67,3 +67,25 @@ test('anotar pedido manda texto plano con sendBeacon', () => {
   assert.equal(sent.body.type, 'text/plain;charset=utf-8');
   assert.equal(sendOrder('', { id: 'TC-1' }, nav), false);
 });
+
+test('planilla antigua (sin bolsas de 1 kg): no se ofrecen y el despacho gratis pasa a kilos', () => {
+  applyRemote(respuesta);
+  assert.equal(PRODUCTS.cubo1.on, false);
+  assert.equal(PRODUCTS.roca1.on, false);
+  assert.equal(PRODUCTS.roca.kg, 1.5);
+  assert.equal(PRODUCTS.roca.detail, 'Bolsa 1,5 kg, para whisky');
+  assert.deepEqual(DELIVERY.freeMinKg, { vg: 10, other: 16 });
+});
+
+test('planilla nueva: bolsas de 1 y 2 kg y despacho gratis en kilos', () => {
+  applyRemote({ ...respuesta, precios: { ...respuesta.precios,
+    precio_cubo1: 1050, kg_cubo1: 1, max_cubo1_pedido: 40, precio_roca: 2050, kg_roca: 2,
+    precio_roca1: 1200, kg_roca1: 1, max_roca1_pedido: 20, pack20_roca: 1,
+    gratis_desde_vg_kg: 12, gratis_desde_otras_kg: 18 } });
+  assert.deepEqual([PRODUCTS.cubo1.on, PRODUCTS.cubo1.price, PRODUCTS.cubo1.max], [true, 1050, 40]);
+  assert.deepEqual([PRODUCTS.roca1.on, PRODUCTS.roca1.price, PRODUCTS.roca1.detail], [true, 1200, 'Bolsa 1 kg, para whisky']);
+  assert.equal(PRODUCTS.roca.detail, 'Bolsa 2 kg, para whisky');
+  assert.equal(PACKS.pack20.detail, '8 cubo 2 kg + 1 Roca 2 kg');
+  assert.deepEqual(DELIVERY.freeMinKg, { vg: 12, other: 18 });
+  assert.equal(price({ cubo1: 3 }, 'vg').total, 3 * 1050 + 2500);
+});

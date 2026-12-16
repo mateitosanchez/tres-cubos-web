@@ -160,6 +160,17 @@ a { color: inherit; }
 .pack-contents { margin: 6px 0 0; font-family: var(--f-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pack-price { font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: 20px; line-height: 1.15; white-space: nowrap; }
 
+/* Tamaños de bolsa (1 y 2 kg) dentro de la tarjeta de cada hielo */
+.sizes { display: flex; flex-direction: column; margin-top: 2px; }
+.size-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(17, 21, 27, 0.14); }
+.card-dark .size-row { border-top-color: rgba(255, 255, 255, 0.14); }
+.size-row:last-child { padding-bottom: 0; }
+.size-info { display: flex; flex-direction: column; gap: 3px; }
+.size-kg { font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: 24px; line-height: 1; text-transform: uppercase; }
+.card-dark .size-kg { color: var(--ice); }
+.size-price { font-family: var(--f-mono); font-weight: 500; font-size: 13px; letter-spacing: 0.04em; }
+.card-dark .size-price { color: var(--white); }
+
 /* Contador +/− */
 .qty-row { display: flex; align-items: center; justify-content: space-between; }
 .qty-label { font-size: 14px; font-weight: 600; }
@@ -407,6 +418,9 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   .card { padding: 24px 28px; gap: 12px; }
   .card-big { font-size: 56px; }
   .card-copy { font-size: 15px; }
+  .size-row { padding: 12px 0; }
+  .size-kg { font-size: 28px; }
+  .size-price { font-size: 14px; }
   .packs-label { margin-top: 14px; }
   .btn-narrow { align-self: center; padding: 0 36px; }
 

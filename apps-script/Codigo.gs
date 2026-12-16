@@ -27,12 +27,19 @@ const BLOQUES = { s1: '11:00–14:00', s2: '14:00–17:00', s3: '17:00–20:00' 
 const CANCELADO = 'cancelado';
 
 // Columnas de la hoja Pedidos, buscadas por su título (se pueden mover).
+// Si una columna tiene dos nombres posibles, sirve cualquiera de los dos.
 const TITULOS = {
   id: 'ID', recibido: 'Recibido', origen: 'Origen', estado: 'Estado', fecha: 'Fecha entrega',
   horario: 'Horario', cliente: 'Cliente', telefono: 'Teléfono', comuna: 'Comuna', direccion: 'Dirección',
-  pack20: 'Pack 20', pack40: 'Pack 40', cubo: 'Bolsas cubo', roca: 'Bolsas Roca',
+  pack20: 'Pack 20', pack40: 'Pack 40',
+  cubo: ['Bolsas cubo 2 kg', 'Bolsas cubo'], roca: ['Bolsas Roca 2 kg', 'Bolsas Roca'],
+  cubo1: 'Bolsas cubo 1 kg', roca1: 'Bolsas Roca 1 kg',
   despacho: 'Despacho $', ajuste: 'Ajuste $', pagado: 'Pagado', notas: 'Notas',
 };
+// Columnas que pueden faltar (planillas de antes de las bolsas de 1 kg).
+const OPCIONALES = ['cubo1', 'roca1'];
+// Bolsas sueltas: las grandes (cubo, roca) y las de 1 kg (cubo1, roca1).
+const BOLSAS = ['cubo', 'cubo1', 'roca', 'roca1'];
 
 // ------------------------------------------------------------ entrada web
 
@@ -131,8 +138,12 @@ function hojaPedidos_(ss) {
   const titulos = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0].map((t) => String(t).trim());
   const col = {};
   Object.keys(TITULOS).forEach((k) => {
-    const i = titulos.indexOf(TITULOS[k]);
-    if (i < 0) throw new Error('No encuentro la columna "' + TITULOS[k] + '" en la hoja Pedidos');
+    const nombres = [].concat(TITULOS[k]);
+    const i = nombres.map((n) => titulos.indexOf(n)).filter((x) => x >= 0)[0];
+    if (i === undefined) {
+      if (OPCIONALES.indexOf(k) >= 0) return;
+      throw new Error('No encuentro la columna "' + nombres[0] + '" en la hoja Pedidos');
+    }
     col[k] = i;
   });
   return { hoja: hoja, col: col, ancho: titulos.length };
@@ -148,13 +159,19 @@ function filasPedidos_(ss) {
 const esFecha_ = (v) => Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime());
 const num_ = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
 
-/** Kilos de cubo y de Roca de una fila, contando las bolsas de los packs. */
+/** Kilos de cubo y de Roca de una fila, contando las bolsas de los packs y las de 1 kg. */
 function kilosFila_(p, c, f) {
   const n20 = num_(f[c.pack20]);
   const n40 = num_(f[c.pack40]);
   const cubo = num_(f[c.cubo]) + n20 * p.pack20_cubo + n40 * p.pack40_cubo;
   const roca = num_(f[c.roca]) + n20 * p.pack20_roca + n40 * p.pack40_roca;
-  return { cubo: cubo * p.kg_cubo, roca: roca * p.kg_roca };
+  const chica = (k) => (c[k] === undefined ? 0 : num_(f[c[k]]) * num_(p['kg_' + k]));
+  return { cubo: cubo * p.kg_cubo + chica('cubo1'), roca: roca * p.kg_roca + chica('roca1') };
+}
+
+/** ¿Se puede anotar esta bolsa? Tiene precio en Precios y columna en Pedidos. */
+function seVende_(p, c, k) {
+  return c[k] !== undefined && typeof p['precio_' + k] === 'number' && p['precio_' + k] > 0;
 }
 
 /** { '2026-12-18': { cubo_kg, roca_kg, pedidos } } con todos los pedidos que no están cancelados. */
@@ -207,16 +224,24 @@ function registrarPedido_(pedido) {
   if (!BLOQUES[pedido.bloque]) return { ok: false, motivo: 'horario' };
 
   const pide = pedido.carro || {};
+  const notas = [];
   const carro = {
     pack20: entero_(pide.pack20, p.pack20_max || 6),
     pack40: entero_(pide.pack40, p.pack40_max || 3),
     cubo: entero_(pide.cubo, p.max_cubo_pedido || 60),
     roca: entero_(pide.roca, p.max_roca_pedido || 30),
+    cubo1: entero_(pide.cubo1, p.max_cubo1_pedido || 60),
+    roca1: entero_(pide.roca1, p.max_roca1_pedido || 30),
   };
-  if (carro.pack20 + carro.pack40 + carro.cubo + carro.roca === 0) return { ok: false, motivo: 'vacio' };
+  ['cubo1', 'roca1'].forEach((k) => {
+    if (carro[k] && !seVende_(p, c, k)) {
+      notas.push('⚠ Pidió ' + carro[k] + ' bolsa(s) ' + (k === 'cubo1' ? 'de cubo' : 'Roca') + ' de 1 kg, que la planilla no tiene: revísalo en el WhatsApp.');
+      carro[k] = 0;
+    }
+  });
+  if (carro.pack20 + carro.pack40 + BOLSAS.reduce((t, k) => t + carro[k], 0) === 0) return { ok: false, motivo: 'vacio' };
 
   const cuenta = precio_(p, carro, pedido.zona);
-  const notas = [];
   const personas = entero_(pedido.personas, 1000);
   if (personas) notas.push('Evento para ' + personas + ' personas.');
   if (typeof pedido.total_web === 'number' && Math.round(pedido.total_web) !== cuenta.total) {
@@ -241,8 +266,7 @@ function registrarPedido_(pedido) {
   fila[c.direccion] = texto_(pedido.direccion, 120);
   fila[c.pack20] = carro.pack20 || '';
   fila[c.pack40] = carro.pack40 || '';
-  fila[c.cubo] = carro.cubo || '';
-  fila[c.roca] = carro.roca || '';
+  BOLSAS.forEach((k) => { if (c[k] !== undefined) fila[c[k]] = carro[k] || ''; });
   fila[c.despacho] = cuenta.despacho;
   fila[c.pagado] = 'no';
   fila[c.notas] = notas.join(' ');
@@ -250,7 +274,7 @@ function registrarPedido_(pedido) {
   // Se escribe solo en las columnas de datos: las grises tienen fórmulas.
   const r = primeraFilaLibre_(h);
   Object.keys(c).forEach((k2) => {
-    if (fila[c[k2]] !== null) h.hoja.getRange(r, c[k2] + 1).setValue(fila[c[k2]]);
+    if (fila[c[k2]] !== null && fila[c[k2]] !== undefined) h.hoja.getRange(r, c[k2] + 1).setValue(fila[c[k2]]);
   });
 
   cache.put('recientes', String(recientes + 1), 600);
@@ -260,7 +284,8 @@ function registrarPedido_(pedido) {
 
 function filaCarro_(c, ancho, carro) {
   const f = new Array(ancho).fill('');
-  f[c.pack20] = carro.pack20; f[c.pack40] = carro.pack40; f[c.cubo] = carro.cubo; f[c.roca] = carro.roca;
+  f[c.pack20] = carro.pack20; f[c.pack40] = carro.pack40;
+  BOLSAS.forEach((k) => { if (c[k] !== undefined) f[c[k]] = carro[k]; });
   return f;
 }
 
@@ -273,17 +298,22 @@ function primeraFilaLibre_(h) {
   return h.filas.length + 2;
 }
 
-/** Mismas reglas que la web (src/pricing.js). */
+/**
+ * Mismas reglas que la web (src/pricing.js). El despacho es gratis desde ciertos kilos
+ * (gratis_desde_vg_kg); planillas antiguas lo daban en bolsas de cubo grandes.
+ */
 function precio_(p, carro, zona) {
-  const bienes = carro.pack40 * p.pack40_precio + carro.pack20 * p.pack20_precio
-    + carro.cubo * p.precio_cubo + carro.roca * p.precio_roca;
-  const bolsas = carro.pack40 * (p.pack40_cubo + p.pack40_roca) + carro.pack20 * (p.pack20_cubo + p.pack20_roca)
-    + carro.cubo + carro.roca;
+  let bienes = carro.pack40 * p.pack40_precio + carro.pack20 * p.pack20_precio;
+  BOLSAS.forEach((k) => { if (carro[k]) bienes += carro[k] * num_(p['precio_' + k]); });
+  const kilos = carro.cubo * p.kg_cubo + carro.roca * p.kg_roca
+    + (carro.cubo1 || 0) * num_(p.kg_cubo1) + (carro.roca1 || 0) * num_(p.kg_roca1);
   const vg = zona === 'vg';
+  const gratisKg = (kg, bolsas) => (typeof p[kg] === 'number' ? p[kg] : num_(p[bolsas]) * p.kg_cubo);
+  const minimo = vg ? gratisKg('gratis_desde_vg_kg', 'gratis_desde_vg') : gratisKg('gratis_desde_otras_kg', 'gratis_desde_otras');
   let despacho = 0;
   if (carro.pack40 > 0) despacho = 0;
   else if (carro.pack20 > 0) despacho = vg ? 0 : p.pack20_despacho_fuera;
-  else if (bolsas < (vg ? p.gratis_desde_vg : p.gratis_desde_otras)) despacho = vg ? p.despacho_vg : p.despacho_otras;
+  else if (kilos < minimo - 1e-9) despacho = vg ? p.despacho_vg : p.despacho_otras;
   return { bienes: bienes, despacho: despacho, total: bienes + despacho };
 }
 
