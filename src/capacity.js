@@ -27,8 +27,8 @@ export function fitsOn(cart, dayId, ocupado = {}) {
   return { ok: need.cubo <= room.cubo + EPS && need.roca <= room.roca + EPS, need, room };
 }
 
-/** "8 kg de cubo y 2 kg de Roca" · "nada de cubo y 3 kg de Roca" */
+/** "8 kg de Rotación y 2 kg de Premium" · "nada de Rotación y 3 kg de Premium" */
 export function roomText(room) {
   const part = (kg, name) => (kg + EPS < 1 ? 'nada de ' + name : fmtKg(Math.floor(kg + EPS)) + ' kg de ' + name);
-  return part(room.cubo, 'cubo') + ' y ' + part(room.roca, 'Roca');
+  return part(room.cubo, 'Rotación') + ' y ' + part(room.roca, 'Premium');
 }

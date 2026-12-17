@@ -12,11 +12,11 @@ test('formatos chilenos', () => {
 });
 test('pack 40 + 1 cubo en Valle Grande', () => {
   assert.deepEqual(price(cart({ pack40: 1, cubo: 1 }), 'vg'),
-    { goods: 28990, delivery: 0, total: 28990, bags: 16, kg: 32, kind: 'incluido', missing: 0 });
+    { goods: 30100, delivery: 0, total: 30100, bags: 16, kg: 32, kind: 'incluido', missing: 0 });
 });
 test('bolsas de 1 y 2 kg de cada hielo', () => {
   const p = price(cart({ cubo: 1, cubo1: 1, roca: 1, roca1: 1 }), 'vg');
-  assert.equal(p.goods, 1990 + 1050 + 2050 + 1200);
+  assert.equal(p.goods, 3100 + 1550 + 3800 + 1900);
   assert.equal(p.kg, 6);
   assert.equal(p.bags, 4);
   assert.deepEqual(kgOf(cart({ pack20: 1, cubo1: 3, roca1: 2 })), { cubo: 19, roca: 4 });
@@ -47,9 +47,9 @@ test('carrito vacío', () => {
 });
 test('líneas y texto de despacho', () => {
   assert.deepEqual(lines(cart({ pack40: 1, cubo: 1, roca1: 2 })), [
-    { title: '1 × Pack 40 personas', detail: '12 cubo 2 kg + 3 Roca 2 kg', priceText: '$27.000' },
-    { title: '1 × Hielo en cubo', detail: 'Bolsa 2 kg', priceText: '$1.990' },
-    { title: '2 × Tres Cubos Roca', detail: 'Bolsa 1 kg, para whisky', priceText: '$2.400' },
+    { title: '1 × Pack 40 personas', detail: '12 Rotación 2 kg + 3 Premium 2 kg', priceText: '$27.000' },
+    { title: '1 × Defor ICE Rotación', detail: 'Bolsa 2 kg, cubo 2,5 cm', priceText: '$3.100' },
+    { title: '2 × Defor ICE Premium', detail: 'Bolsa 1 kg, cubo 3 cm', priceText: '$3.800' },
   ]);
   assert.equal(deliveryText(price(cart({ cubo: 5 }), 'vg')), 'Gratis');
   assert.equal(deliveryText(price(cart({ cubo: 1 }), 'vg')), '$2.500');

@@ -1,6 +1,8 @@
 // Conexión con la planilla de Google: precios, feriados y kilos ya pedidos por día,
 // y anotar los pedidos. Si la planilla no responde, la web sigue con los datos de config.js.
 import { PRODUCTS, PACKS, DELIVERY, RATES, HOLIDAYS, CAPACITY, setPeoplePerRoca } from './config.js';
+// BRAND y PACKS_ON se leen así para que una copia vieja de config.js en caché no rompa la página.
+import * as CFG from './config.js';
 
 const STORE_KEY = 'trescubos:planilla';
 const TIMEOUT_MS = 6000;
@@ -29,16 +31,16 @@ export function applyPrices(precios) {
     set(prod, 'price', precios['precio_' + id]);
     if (isNum(precios['kg_' + id]) && precios['kg_' + id] > 0) prod.kg = precios['kg_' + id];
     set(prod, 'max', precios['max_' + id + '_pedido'], true);
-    prod.detail = 'Bolsa ' + kgText(prod.kg) + ' kg' + (prod.type === 'roca' ? ', para whisky' : '');
+    prod.detail = 'Bolsa ' + kgText(prod.kg) + ' kg' + (prod.type === 'roca' ? ', cubo 3 cm' : ', cubo 2,5 cm');
   }
 
-  for (const id of ['pack20', 'pack40']) {
+  for (const id of CFG.PACKS_ON === true ? ['pack20', 'pack40'] : []) {
     const pack = PACKS[id];
     set(pack, 'price', precios[id + '_precio']);
     set(pack, 'cubo', precios[id + '_cubo'], true);
     set(pack, 'roca', precios[id + '_roca'], true);
     set(pack, 'max', precios[id + '_max'], true);
-    pack.detail = pack.cubo + ' cubo ' + kgText(PRODUCTS.cubo.kg) + ' kg + ' + pack.roca + ' Roca ' + kgText(PRODUCTS.roca.kg) + ' kg';
+    pack.detail = pack.cubo + ' Rotación ' + kgText(PRODUCTS.cubo.kg) + ' kg + ' + pack.roca + ' Premium ' + kgText(PRODUCTS.roca.kg) + ' kg';
   }
 
   set(DELIVERY.fee, 'vg', precios.despacho_vg);

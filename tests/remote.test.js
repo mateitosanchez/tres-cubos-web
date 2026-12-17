@@ -20,7 +20,7 @@ const respuesta = {
 
 test('una respuesta mala no cambia nada', () => {
   assert.equal(applyRemote({ ok: true, precios: { precio_cubo: 'mil' } }), false);
-  assert.equal(PRODUCTS.cubo.price, 1990);
+  assert.equal(PRODUCTS.cubo.price, 3100);
   assert.equal(live.connected, false);
 });
 
@@ -28,7 +28,9 @@ test('los precios de la planilla reemplazan a los del archivo', () => {
   assert.equal(applyRemote(respuesta, { now: 123 }), true);
   assert.equal(PRODUCTS.cubo.price, 2190);
   assert.equal(PRODUCTS.cubo.max, 50);
-  assert.equal(PACKS.pack40.price, 31900);
+  // Packs apagados (PACKS_ON = false): la planilla no los cambia.
+  assert.equal(PACKS.pack40.price, 27000);
+  assert.equal(PACKS.pack40.max, 0);
   assert.equal(DELIVERY.fee.other, 3500);
   assert.equal(config.PEOPLE_PER_ROCA, 13);
   assert.deepEqual(HOLIDAYS, [{ date: '2027-01-01', name: 'Año Nuevo' }]);
@@ -73,7 +75,7 @@ test('planilla antigua (sin bolsas de 1 kg): no se ofrecen y el despacho gratis 
   assert.equal(PRODUCTS.cubo1.on, false);
   assert.equal(PRODUCTS.roca1.on, false);
   assert.equal(PRODUCTS.roca.kg, 1.5);
-  assert.equal(PRODUCTS.roca.detail, 'Bolsa 1,5 kg, para whisky');
+  assert.equal(PRODUCTS.roca.detail, 'Bolsa 1,5 kg, cubo 3 cm');
   assert.deepEqual(DELIVERY.freeMinKg, { vg: 10, other: 16 });
 });
 
@@ -83,9 +85,10 @@ test('planilla nueva: bolsas de 1 y 2 kg y despacho gratis en kilos', () => {
     precio_roca1: 1200, kg_roca1: 1, max_roca1_pedido: 20, pack20_roca: 1,
     gratis_desde_vg_kg: 12, gratis_desde_otras_kg: 18 } });
   assert.deepEqual([PRODUCTS.cubo1.on, PRODUCTS.cubo1.price, PRODUCTS.cubo1.max], [true, 1050, 40]);
-  assert.deepEqual([PRODUCTS.roca1.on, PRODUCTS.roca1.price, PRODUCTS.roca1.detail], [true, 1200, 'Bolsa 1 kg, para whisky']);
-  assert.equal(PRODUCTS.roca.detail, 'Bolsa 2 kg, para whisky');
-  assert.equal(PACKS.pack20.detail, '8 cubo 2 kg + 1 Roca 2 kg');
+  assert.deepEqual([PRODUCTS.roca1.on, PRODUCTS.roca1.price, PRODUCTS.roca1.detail], [true, 1200, 'Bolsa 1 kg, cubo 3 cm']);
+  assert.equal(PRODUCTS.roca.detail, 'Bolsa 2 kg, cubo 3 cm');
+  assert.equal(PRODUCTS.cubo1.detail, 'Bolsa 1 kg, cubo 2,5 cm');
+  assert.equal(PACKS.pack20.detail, '8 Rotación 2 kg + 1 Premium 2 kg');
   assert.deepEqual(DELIVERY.freeMinKg, { vg: 12, other: 18 });
   assert.equal(price({ cubo1: 3 }, 'vg').total, 3 * 1050 + 2500);
 });

@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { recommend, cuboFor } from '../src/calculator.js';
 
-test('asado de 40 personas, día normal, Valle Grande: un Pack 40', () => {
+test('asado de 40 personas, día normal, Valle Grande: bolsas sueltas (packs apagados)', () => {
   const r = recommend(40, 'normal', 'vg');
   assert.equal(r.target, 30); assert.equal(r.roca, 3); assert.equal(r.cubo, 12); assert.equal(r.cubo1, 0);
-  assert.deepEqual(r.cart, { pack40: 1, pack20: 0, cubo: 0, cubo1: 0, roca: 0, roca1: 0 });
-  assert.equal(r.p.total, 27000); assert.equal(r.savings, 3030);
+  assert.deepEqual(r.cart, { pack40: 0, pack20: 0, cubo: 12, cubo1: 0, roca: 3, roca1: 0 });
+  assert.equal(r.p.total, 12 * 3100 + 3 * 3800); assert.equal(r.savings, 0);
 });
 test('calor sube los kilos', () => { assert.equal(recommend(40, 'calor', 'vg').target, 40); });
 test('invitados fuera de rango se acotan', () => {
@@ -21,7 +21,7 @@ test('4 personas: sin packs, completa con una bolsa de 1 kg', () => {
   assert.equal(r.cart.cubo, 1); assert.equal(r.cart.cubo1, 1);
 });
 test('la bolsa de 1 kg se usa solo si sale más barato', () => {
-  assert.deepEqual(cuboFor(5), { cubo: 2, cubo1: 1 }); // $5.030 en vez de $5.970
+  assert.deepEqual(cuboFor(5), { cubo: 2, cubo1: 1 }); // $7.750 en vez de $9.300
   assert.deepEqual(cuboFor(5.25), { cubo: 3, cubo1: 0 }); // 2 de 1 kg saldría más caro
   assert.deepEqual(cuboFor(6), { cubo: 3, cubo1: 0 });
   assert.deepEqual(cuboFor(0), { cubo: 0, cubo1: 0 });

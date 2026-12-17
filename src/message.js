@@ -1,4 +1,7 @@
 import { ZONES, SLOTS, WHATSAPP } from './config.js';
+// BRAND y PACKS_ON se leen así para que una copia vieja de config.js en caché no rompa la página.
+import * as CFG from './config.js';
+const BRAND = CFG.BRAND || 'Defor ICE';
 import { price, lines, deliveryText, fmt, fmtKg } from './pricing.js';
 
 /** Texto del pedido que se envía por WhatsApp. */
@@ -9,7 +12,7 @@ export function buildMessage({ cart, zoneId, day, slotId, address, name, eventGu
   const addr = (address || '').trim();
   const who = (name || '').trim();
 
-  let msg = 'Hola Tres Cubos, quiero hacer este pedido' + (orderId ? ' (N° ' + orderId + ')' : '') + ':\n\n';
+  let msg = 'Hola ' + BRAND + ', quiero hacer este pedido' + (orderId ? ' (N° ' + orderId + ')' : '') + ':\n\n';
   msg += lines(cart).map((l) => '• ' + l.title + ' (' + l.detail + '): ' + l.priceText).join('\n');
   msg += '\nDespacho: ' + deliveryText(p) + '\nTotal: ' + fmt(p.total) + '\n\n';
   if (eventGuests) msg += 'Es para ' + eventGuests + ' personas (' + fmtKg(p.kg) + ' kg de hielo).\n';
@@ -36,7 +39,7 @@ export function missingFields({ day, slotId, address }) {
 
 /** Mensaje para un evento más grande de lo que hacemos en un día. */
 export function bigEventMessage({ guests, kg, rateName }) {
-  return 'Hola Tres Cubos, estoy organizando un evento para ' + guests + ' personas'
+  return 'Hola ' + BRAND + ', estoy organizando un evento para ' + guests + ' personas'
     + (rateName ? ' (día ' + rateName.toLowerCase() + ')' : '')
     + ' y la calculadora me dice que necesito unos ' + fmtKg(kg) + ' kg de hielo.\n\n'
     + 'Fecha: [día]\nComuna: [comuna]\n\n¿Me pueden ayudar?';
