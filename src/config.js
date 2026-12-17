@@ -1,8 +1,11 @@
 // ============================================================
-//  Tres Cubos · configuración del negocio
+//  Defor ICE · configuración del negocio
 //  Cambia aquí precios, packs, zonas, horarios y feriados.
 //  Los montos van en pesos chilenos, sin puntos.
 // ============================================================
+
+/** Nombre de la marca, tal como se escribe. */
+export const BRAND = 'Defor ICE';
 
 /** Número de WhatsApp que recibe los pedidos (código país + número, sin + ni espacios). */
 export const WHATSAPP = '56998727343';
@@ -16,22 +19,30 @@ export const WHATSAPP = '56998727343';
 export const API_URL = 'https://script.google.com/macros/s/AKfycbyQNRGzdtyAUCVDEpCrgShsI5RzcyXc6QEzCXhFYez-igv1BGRzK5Mpo07zoeLSxFzdOA/exec';
 
 /**
- * Bolsas sueltas. Cada hielo viene en dos tamaños: "cubo" y "roca" son las bolsas grandes
+ * Bolsas sueltas. Todo el hielo es cristalino. Por historia, en el código y en la planilla
+ * "cubo" es el Rotación (cubo de 2,5 cm) y "roca" es el Premium (cubo de 3 cm).
+ * Cada hielo viene en dos tamaños: "cubo" y "roca" son las bolsas grandes
  * (las que traen los packs) y "cubo1" y "roca1" las de 1 kg.
  * `type` dice de qué hielo es (cuenta para el tope diario de ese hielo).
  * `on` = se vende: si la planilla no trae el precio de una bolsa de 1 kg, no se muestra.
  */
 export const PRODUCTS = {
-  cubo1: { type: 'cubo', price: 1050, kg: 1, max: 60, on: true, title: 'Hielo en cubo', detail: 'Bolsa 1 kg' },
-  cubo: { type: 'cubo', price: 1990, kg: 2, max: 60, on: true, title: 'Hielo en cubo', detail: 'Bolsa 2 kg' },
-  roca1: { type: 'roca', price: 1200, kg: 1, max: 30, on: true, title: 'Tres Cubos Roca', detail: 'Bolsa 1 kg, para whisky' },
-  roca: { type: 'roca', price: 2050, kg: 2, max: 30, on: true, title: 'Tres Cubos Roca', detail: 'Bolsa 2 kg, para whisky' },
+  cubo1: { type: 'cubo', price: 1550, kg: 1, max: 60, on: true, title: 'Defor ICE Rotación', detail: 'Bolsa 1 kg, cubo 2,5 cm' },
+  cubo: { type: 'cubo', price: 3100, kg: 2, max: 60, on: true, title: 'Defor ICE Rotación', detail: 'Bolsa 2 kg, cubo 2,5 cm' },
+  roca1: { type: 'roca', price: 1900, kg: 1, max: 30, on: true, title: 'Defor ICE Premium', detail: 'Bolsa 1 kg, cubo 3 cm' },
+  roca: { type: 'roca', price: 3800, kg: 2, max: 30, on: true, title: 'Defor ICE Premium', detail: 'Bolsa 2 kg, cubo 3 cm' },
 };
 
-/** Packs para eventos: cuántas bolsas grandes (2 kg) de cada hielo trae y su precio. */
+/**
+ * Packs para eventos. Apagados desde el cambio a Defor ICE (17-dic): no se muestran ni se
+ * cotizan, aunque la planilla traiga sus precios. Para volver a usarlos, cambia a true.
+ */
+export const PACKS_ON = false;
+
+/** Cuántas bolsas grandes (2 kg) de cada hielo trae cada pack y su precio. */
 export const PACKS = {
-  pack40: { price: 27000, cubo: 12, roca: 3, max: 3, title: 'Pack 40 personas', detail: '12 cubo 2 kg + 3 Roca 2 kg' },
-  pack20: { price: 16200, cubo: 8, roca: 1, max: 6, title: 'Pack 20 personas', detail: '8 cubo 2 kg + 1 Roca 2 kg' },
+  pack40: { price: 27000, cubo: 12, roca: 3, max: 0, title: 'Pack 40 personas', detail: '12 Rotación 2 kg + 3 Premium 2 kg' },
+  pack20: { price: 16200, cubo: 8, roca: 1, max: 0, title: 'Pack 20 personas', detail: '8 Rotación 2 kg + 1 Premium 2 kg' },
 };
 
 /** Comunas de reparto. "vg" usa las reglas de Valle Grande; el resto, las de "other". */
@@ -56,7 +67,7 @@ export const RATES = [
   { id: 'calor', name: 'Calor', kgPerPerson: 1, label: '1 kg c/u' },
 ];
 
-/** Una bolsa Roca cada cuántas personas (calculadora). */
+/** Una bolsa Premium ("roca") cada cuántas personas (calculadora). */
 export let PEOPLE_PER_ROCA = 15;
 export function setPeoplePerRoca(n) { PEOPLE_PER_ROCA = n; }
 

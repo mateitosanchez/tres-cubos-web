@@ -7,10 +7,10 @@ const day = { full: 'Sábado 19 de diciembre' };
 test('mensaje igual al del prototipo', () => {
   const msg = buildMessage({ cart: { pack40: 1, pack20: 0, cubo: 1, roca: 0 }, zoneId: 'vg', day, slotId: 's1',
     address: 'Pasaje Los Quillayes 482', name: 'Carolina', eventGuests: 40 });
-  assert.equal(msg, 'Hola Tres Cubos, quiero hacer este pedido:\n\n' +
-    '• 1 × Pack 40 personas (12 cubo 2 kg + 3 Roca 2 kg): $27.000\n' +
-    '• 1 × Hielo en cubo (Bolsa 2 kg): $1.990\n' +
-    'Despacho: Incluido\nTotal: $28.990\n\n' +
+  assert.equal(msg, 'Hola Defor ICE, quiero hacer este pedido:\n\n' +
+    '• 1 × Pack 40 personas (12 Rotación 2 kg + 3 Premium 2 kg): $27.000\n' +
+    '• 1 × Defor ICE Rotación (Bolsa 2 kg, cubo 2,5 cm): $3.100\n' +
+    'Despacho: Incluido\nTotal: $30.100\n\n' +
     'Es para 40 personas (32 kg de hielo).\n' +
     'Entrega: sábado 19 de diciembre, entre 11:00 y 14:00\n' +
     'Comuna: Valle Grande\nDirección: Pasaje Los Quillayes 482\nNombre: Carolina\n\n' +
@@ -18,8 +18,8 @@ test('mensaje igual al del prototipo', () => {
 });
 test('bolsas de 1 kg en el mensaje', () => {
   const msg = buildMessage({ cart: { cubo1: 2, roca1: 1 }, zoneId: 'vg', day, slotId: 's1', address: 'Calle 1' });
-  assert.match(msg, /• 2 × Hielo en cubo \(Bolsa 1 kg\): \$2\.100\n• 1 × Tres Cubos Roca \(Bolsa 1 kg, para whisky\): \$1\.200\n/);
-  assert.match(msg, /Despacho: \$2\.500\nTotal: \$5\.800/);
+  assert.match(msg, /• 2 × Defor ICE Rotación \(Bolsa 1 kg, cubo 2,5 cm\): \$3\.100\n• 1 × Defor ICE Premium \(Bolsa 1 kg, cubo 3 cm\): \$1\.900\n/);
+  assert.match(msg, /Despacho: \$2\.500\nTotal: \$7\.500/);
 });
 test('sin evento ni nombre, con faltantes en corchetes', () => {
   const msg = buildMessage({ cart: { pack40: 0, pack20: 0, cubo: 5, roca: 0 }, zoneId: 'lampa', day: null,

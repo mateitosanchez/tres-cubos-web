@@ -20,7 +20,7 @@ h1{margin:18px 0 0;font-stretch:125%;font-weight:900;font-size:66px;line-height:
 .zones{margin:28px 0 0;font-family:'IBM Plex Mono',monospace;font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:#A9B4BE}
 </style></head><body>
 <div class="logo">${logo}</div>
-<div><div class="word">Tres Cubos</div><h1>Hielo garantizado</h1>
+<div><div class="word">Defor ICE</div><h1>Hielo garantizado</h1>
 <p class="days">viernes, sábado, domingo y feriados</p>
 <p class="zones">Valle Grande · Lampa · Colina · Chicureo</p></div>
 </body></html>`;

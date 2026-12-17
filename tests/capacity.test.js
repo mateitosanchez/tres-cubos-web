@@ -19,10 +19,10 @@ test('un pedido que cabe justo y otro que no', () => {
   assert.equal(fitsOn({ pack40: 1 }, '2026-12-18', ocupado).ok, true);
   const no = fitsOn({ pack40: 1, cubo1: 1 }, '2026-12-18', ocupado);
   assert.equal(no.ok, false);
-  assert.equal(roomText(no.room), '24 kg de cubo y 6 kg de Roca');
+  assert.equal(roomText(no.room), '24 kg de Rotación y 6 kg de Premium');
   assert.equal(fitsOn({ cubo: 11, cubo1: 2, roca1: 6 }, '2026-12-18', ocupado).ok, true);
 });
 test('texto cuando no queda de un tipo', () => {
-  assert.equal(roomText({ cubo: 0, roca: 1 }), 'nada de cubo y 1 kg de Roca');
-  assert.equal(roomText({ cubo: 3.5, roca: 0.5 }), '3 kg de cubo y nada de Roca');
+  assert.equal(roomText({ cubo: 0, roca: 1 }), 'nada de Rotación y 1 kg de Premium');
+  assert.equal(roomText({ cubo: 3.5, roca: 0.5 }), '3 kg de Rotación y nada de Premium');
 });
